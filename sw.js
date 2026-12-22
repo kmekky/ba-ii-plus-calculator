@@ -1,5 +1,5 @@
 /* BA II Plus offline cache */
-var CACHE = 'ba2-v1';
+var CACHE = 'ba2-v2';
 var SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 
 self.addEventListener('install', function (e) {

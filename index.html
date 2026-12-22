@@ -1,0 +1,3453 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="device">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d0c">
+<title>BA II Plus — الحاسبة المالية</title>
+<meta name="description" content="A working BA II Plus financial calculator with an Arabic and English interface, a key guide and practice exercises.">
+<style>
+:root{
+  --bg:#111417; --panel:#1b2026; --panel2:#232a31; --line:#333c45;
+  --txt:#e9eef3; --muted:#9aa7b4; --gold:#f2c14e; --lcd:#b9c7a8; --lcdbg:#20261f;
+  --key:#2b333c; --key2:#39434e; --accent:#3f7f6f;
+}
+html[data-theme="light"]{
+  --bg:#eef1f4; --panel:#ffffff; --panel2:#f4f6f8; --line:#d3dae1;
+  --txt:#141a20; --muted:#5a6b7b; --lcd:#25301f; --lcdbg:#dfe7d3;
+  --key:#ffffff; --key2:#eef2f6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,"Noto Sans Arabic",sans-serif;
+  font-size:15px;line-height:1.5;min-height:100vh;
+  display:flex;flex-direction:column;
+}
+body[dir="rtl"]{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:20}
+.brand{font-weight:700;letter-spacing:.4px;font-size:15px}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:11px;letter-spacing:0}
+.top-actions{display:flex;gap:6px}
+.tbtn{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:13px;cursor:pointer;min-height:38px}
+.tbtn:active{background:var(--key2)}
+main{flex:1;width:100%;max-width:460px;margin:0 auto;padding:10px 10px 4px}
+.lcd{background:var(--lcdbg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px;color:var(--lcd)}
+.lcd-ind{display:flex;gap:6px;font-size:10px;letter-spacing:.6px;min-height:14px;color:var(--lcd);opacity:.85;flex-wrap:wrap}
+.lcd-ind span{border:1px solid currentColor;border-radius:4px;padding:0 4px}
+.lcd-main{display:flex;align-items:baseline;justify-content:space-between;gap:8px;direction:ltr}
+.lcd-label{font-size:13px;font-weight:600;letter-spacing:.5px;opacity:.85;min-width:34px}
+.lcd-value{font-family:"DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace;font-size:25px;font-weight:600;letter-spacing:.5px;flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lcd-sub{font-size:11px;min-height:16px;opacity:.85;margin-top:2px}
+.keypad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;direction:ltr;touch-action:manipulation}
+.key{
+  position:relative;background:var(--key);color:var(--txt);border:1px solid var(--line);
+  border-radius:9px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:15px;font-weight:600;cursor:pointer;user-select:none;padding:2px 0 0;
+}
+.key:active,.key.pressed{background:var(--key2);transform:translateY(1px)}
+.key .sec{position:absolute;top:2px;left:0;right:0;font-size:9px;font-weight:600;color:var(--gold);letter-spacing:.2px;line-height:1.1;text-align:center}
+.key .lbl{margin-top:9px;font-size:15px;line-height:1.1;white-space:nowrap}
+.key .ar{font-size:9px;color:var(--muted);font-weight:400;line-height:1.1;margin-top:1px}
+.key.digit .lbl{font-size:19px;font-weight:700;color:#fff}
+html[data-theme="light"] .key.digit .lbl{color:#141a20}
+.key.accent{background:var(--key2)}
+.key.tvm{background:#24404f}
+.key.cf{background:#2b4a3f}
+.key.op{background:#5a4038}
+.key.eq{background:#7a3f37}
+.key.second{background:#4a4a52}
+.key.on{background:#5a2f2a}
+.key.on .lbl{font-size:12px;letter-spacing:0}
+.key[data-span="2"]{grid-row:span 2}
+.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.panel.open{display:block}
+.panel h2{font-size:15px;margin:0 0 8px}
+.panel h3{font-size:13px;margin:14px 0 6px;color:var(--muted);font-weight:600}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row label{font-size:13px}
+select,input[type="text"],input[type="number"]{
+  background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;
+  padding:8px;font-size:14px;min-height:38px;font-family:inherit
+}
+input[type="text"]{width:100%}
+.guide-item{border-bottom:1px solid var(--line);padding:8px 0;cursor:pointer}
+.guide-item .gname{font-weight:700;font-size:14px}
+.guide-item .gsec{color:var(--gold);font-size:11px}
+.guide-item .gdesc{font-size:13px;color:var(--muted);margin-top:3px}
+.guide-item .gmore{display:none;font-size:13px;margin-top:6px;color:var(--txt)}
+.guide-item.open .gmore{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:20px;padding:6px 11px;font-size:12px;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.ex{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--panel2)}
+.ex .q{font-size:14px;margin-bottom:6px}
+.ex .meta{font-size:11px;color:var(--muted);margin-bottom:8px}
+.ex .answer{display:flex;gap:6px;align-items:center}
+.ex .answer input{flex:1;min-width:0}
+.ex .fb{font-size:13px;margin-top:8px}
+.ex .fb.ok{color:#6fcf97}
+.ex .fb.no{color:#f2994a}
+.sol{display:none;margin-top:8px;font-size:13px;background:var(--panel);border:1px dashed var(--line);border-radius:8px;padding:8px;white-space:pre-wrap;direction:ltr;text-align:left}
+body[dir="rtl"] .sol{text-align:right}
+.sol.open{display:block}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:9px;padding:9px 12px;font-size:13px;cursor:pointer;min-height:38px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.tip{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;max-width:360px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.4);display:none}
+.tip.show{display:block}
+.sig{text-align:center;font-size:11px;color:var(--muted);padding:14px 10px 18px}
+.sig b{color:var(--gold);font-weight:600}
+.footnote{font-size:11px;color:var(--muted);margin-top:10px}
+@media (min-width:520px){ .key{min-height:58px} }
+
+/* ---------- device replica theme (colours sampled from a photo of the calculator) ---------- */
+.case{background:transparent;padding:0}
+html[data-theme="device"]{
+  --bg:#0d0d0c; --panel:#191714; --panel2:#221f1a; --line:#3a342a;
+  --txt:#efe9dc; --muted:#a89f8d; --gold:#f0c419; --lcd:#101208; --lcdbg:#9aa072;
+  --key:#2e2a23; --key2:#3a352c; --accent:#8c4f3d;
+}
+html[data-theme="device"] .case{
+  background:linear-gradient(180deg,#4a4336 0%,#3b352b 45%,#322d24 100%);
+  border-radius:20px;padding:10px 10px 14px;border:1px solid #241f18;
+  box-shadow:0 12px 30px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06);
+}
+html[data-theme="device"] .lcd{
+  background:var(--lcdbg);color:#12140b;border:2px solid #2a251d;border-radius:6px;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.35);margin-bottom:12px;
+}
+html[data-theme="device"] .lcd-ind{color:#2a2f18;opacity:1}
+html[data-theme="device"] .lcd-label{color:#20240f}
+html[data-theme="device"] .lcd-value{color:#0f1208;letter-spacing:1px}
+html[data-theme="device"] .lcd-sub{color:#2a2f18}
+html[data-theme="device"] .key{
+  background:linear-gradient(180deg,#3a342b,#2c2821);border:1px solid #211d17;color:#f2eee4;
+  border-radius:7px;box-shadow:0 1px 0 rgba(255,255,255,.05),0 2px 3px rgba(0,0,0,.4);
+}
+html[data-theme="device"] .key .sec{color:#f2c94c}
+html[data-theme="device"] .key.digit .sec,html[data-theme="device"] .key.second .sec,html[data-theme="device"] .key.sign .sec{color:#8a6410}
+html[data-theme="device"] .key.digit{background:linear-gradient(180deg,#eae4cf,#d9d2bc);border-color:#b9b19b}
+html[data-theme="device"] .key.digit .lbl{color:#26221b}
+html[data-theme="device"] .key.op,html[data-theme="device"] .key.eq{
+  background:linear-gradient(180deg,#b2735f,#9d5f4c);border-color:#7d4737;color:#fff;
+}
+html[data-theme="device"] .key.second{background:linear-gradient(180deg,#e4dfcd,#d3cdb8);border-color:#b9b19b}
+html[data-theme="device"] .key.second .lbl{color:#26221b}
+html[data-theme="device"] .key.on{background:linear-gradient(180deg,#2b2c26,#1d1e1a);border-color:#15160f}
+html[data-theme="device"] .key.tvm,html[data-theme="device"] .key.cf{background:linear-gradient(180deg,#3a342b,#2c2821)}
+html[data-theme="device"] .key:active,html[data-theme="device"] .key.pressed{filter:brightness(1.18)}
+
+.key.next{outline:3px solid #e2574c;outline-offset:1px;z-index:2}
+.progress{font-size:12px;color:var(--gold);margin:4px 0;font-weight:600}
+
+.statusbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;min-height:26px}
+.statusbar #opName{font-size:11px;letter-spacing:.3px;color:var(--gold);font-weight:600}
+.statusbar #explainBtn{background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:7px;min-width:30px;height:26px;font-size:13px;font-weight:700;cursor:pointer;padding:0 8px}
+.statusbar #explainBtn:active{background:rgba(242,193,78,.18)}
+html[data-theme="device"] .statusbar #opName{color:#f2c94c}
+html[data-theme="device"] .statusbar #explainBtn{border-color:#f2c94c;color:#f2c94c}
+.explain h3{margin:10px 0 4px}
+.explain table{width:100%;border-collapse:collapse;font-size:12px}
+.explain td{padding:3px 4px;border-bottom:1px solid var(--line)}
+.explain td:last-child{text-align:end;font-variant-numeric:tabular-nums}
+.explain .fx{direction:ltr;text-align:left;font-family:"DejaVu Sans Mono",monospace;font-size:11.5px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0;white-space:pre-wrap}
+.explain .res{font-size:15px;font-weight:700;color:var(--gold);margin-top:6px}
+
+.explain .res{text-align:end}
+
+.pdfview{width:100%;height:70vh;min-height:420px;border:1px solid var(--line);border-radius:10px;background:#222;margin-top:8px}
+
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BA II Plus">
+</head>
+<body dir="rtl">
+<header class="topbar">
+  <div class="brand">BA II Plus<small id="brandSub">الحاسبة المالية</small></div>
+  <div class="top-actions">
+    <button class="tbtn" id="langBtn" type="button" aria-label="Language">EN</button>
+    <button class="tbtn" id="menuBtn" type="button" aria-label="Menu">☰</button>
+  </div>
+</header>
+<main>
+  <section class="calc" aria-label="calculator">
+   <div class="case">
+    <div class="statusbar"><span id="opName">—</span><button id="explainBtn" type="button">؟</button></div>
+    <div class="lcd">
+      <div class="lcd-ind" id="ind"></div>
+      <div class="lcd-main">
+        <span class="lcd-label" id="label"></span>
+        <span class="lcd-value" id="value">0.00</span>
+      </div>
+      <div class="lcd-sub" id="sub"></div>
+    </div>
+    <div class="keypad" id="keypad" dir="ltr"></div>
+   </div>
+  </section>
+  <nav class="chips" id="tabs" aria-label="panels">
+    <button class="chip" data-panel="guide" type="button">دليل المفاتيح</button>
+    <button class="chip" data-panel="practice" type="button">التدريب</button>
+    <button class="chip" data-panel="settings" type="button">الإعدادات</button>
+  </nav>
+  <div id="panelHost"></div>
+</main>
+<div class="tip" id="tip" role="status"></div>
+<footer class="sig" id="sig">مصنوع من أجل <b>كريم مكي</b></footer>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+<script>
+/* engine.js */
+/* BA II Plus financial engine — pure JavaScript, no DOM.
+   Behaviour follows the TI BA II PLUS guidebook (2011-2024 edition).
+   Exposes BA2 for browser (window.BA2) and Node (module.exports). */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.BA2 = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /* ---------- numbers and formatting ---------- */
+
+  function roundTo(x, d) {
+    if (!isFinite(x)) return x;
+    var f = Math.pow(10, d);
+    var r = Math.round((x + (x >= 0 ? 1e-12 : -1e-12)) * f) / f;
+    return Object.is(r, -0) ? 0 : r;
+  }
+
+  function formatNumber(n, dec, sep) {
+    if (!isFinite(n)) return 'Error';
+    if (n !== 0 && (Math.abs(n) >= 1e10 || Math.abs(n) < 1e-9)) {
+      return n.toExponential(Math.min(9, dec)).replace('e', ' ');
+    }
+    var neg = n < 0;
+    var fixed = Math.abs(n).toFixed(dec);
+    var parts = fixed.split('.');
+    var int = parts[0];
+    var grp = int.replace(/\B(?=(\d{3})+(?!\d))/g, sep === 'EUR' ? '.' : ',');
+    var out = grp + (parts[1] ? (sep === 'EUR' ? ',' : '.') + parts[1] : '');
+    return (neg ? '-' : '') + out;
+  }
+
+  /* ---------- dates ---------- */
+  /* Dates are {y, m, d} with m 1-12. */
+
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function daysInMonth(y, m) {
+    return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+  }
+  function dateSerial(dt) { return Date.UTC(dt.y, dt.m - 1, dt.d) / 86400000; }
+  function serialToDate(s) {
+    var t = new Date(s * 86400000);
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
+  }
+  function addDays(dt, n) { return serialToDate(dateSerial(dt) + n); }
+  function addMonths(dt, n) {
+    var tot = (dt.y * 12 + (dt.m - 1)) + n;
+    var y = Math.floor(tot / 12), m = (tot % 12) + 1;
+    var d = Math.min(dt.d, daysInMonth(y, m));
+    return { y: y, m: m, d: d };
+  }
+  function cmpDate(a, b) { return dateSerial(a) - dateSerial(b); }
+  function validDate(dt) {
+    if (!dt) return false;
+    if (dt.y < 1980 || dt.y > 2079) return false;
+    if (dt.m < 1 || dt.m > 12) return false;
+    if (dt.d < 1 || dt.d > daysInMonth(dt.y, dt.m)) return false;
+    return true;
+  }
+  /* mm.ddyy (US) / dd.mmyy (EUR) entry to date.
+     The keyed number is read as: whole part = first field, then four fractional
+     digits = second field (2 digits) + year (2 digits). */
+  function parseDateInput(n, european) {
+    if (typeof n !== 'number' || !isFinite(n) || n < 0) return null;
+    var whole = Math.floor(n);
+    var frac = Math.round((n - whole) * 10000);
+    if (frac >= 10000) frac = 9999;
+    var dd = Math.floor(frac / 100);
+    var yy = frac % 100;
+    var year = 2000 + yy;
+    var m = european ? dd : whole;
+    var d = european ? whole : dd;
+    var dt = { y: year, m: m, d: d };
+    return validDate(dt) ? dt : null;
+  }
+  function dateToInput(dt, european) {
+    var mm = String(dt.m), dd = String(dt.d), yy = String(dt.y).slice(2);
+    return european ? Number(dd + '.' + mm + yy) : Number(mm + '.' + dd + yy);
+  }
+  function dateLabel(dt, european) {
+    var p = function (x) { return (x < 10 ? '0' : '') + x; };
+    return european ? p(dt.d) + '-' + p(dt.m) + '-' + dt.y : p(dt.m) + '-' + p(dt.d) + '-' + dt.y;
+  }
+
+  /* 30/360 (US/NASD bond basis) day count */
+  function days30360(d1, d2) {
+    var dd1 = d1.d, dd2 = d2.d;
+    if (dd1 === 31) dd1 = 30;
+    if (dd2 === 31 && dd1 >= 30) dd2 = 30;
+    return (d2.y - d1.y) * 360 + (d2.m - d1.m) * 30 + (dd2 - dd1);
+  }
+  function daysBetween(d1, d2, method) {
+    if (method === '360') return days30360(d1, d2);
+    return dateSerial(d2) - dateSerial(d1);
+  }
+
+  /* ---------- errors ---------- */
+  function BAError(code) { this.code = code; }
+  BAError.prototype.toString = function () { return 'Error ' + this.code; };
+
+  function fact(n) {
+    if (n < 0 || n > 69 || Math.floor(n) !== n) throw new BAError(2);
+    var r = 1;
+    for (var i = 2; i <= n; i++) r *= i;
+    return r;
+  }
+  function nCr(n, r) {
+    if (n < 0 || r < 0 || r > n || Math.floor(n) !== n || Math.floor(r) !== r) throw new BAError(2);
+    r = Math.min(r, n - r);
+    var v = 1;
+    for (var i = 1; i <= r; i++) v = v * (n - r + i) / i;
+    return Math.round(v * 1e6) / 1e6;
+  }
+  function nPr(n, r) {
+    if (n < 0 || r < 0 || r > n || Math.floor(n) !== n || Math.floor(r) !== r) throw new BAError(2);
+    var v = 1;
+    for (var i = 0; i < r; i++) v *= (n - i);
+    return v;
+  }
+
+  /* ---------- financial math ---------- */
+
+  function periodicRate(annualPct, py, cy) {
+    if (!py) throw new BAError(2);
+    if (!cy) cy = py;
+    if (Math.abs(cy - py) < 1e-12) return annualPct / 100 / py;
+    return Math.pow(1 + annualPct / 100 / cy, cy / py) - 1;
+  }
+  function annualFromPeriodic(i, py, cy) {
+    if (Math.abs(cy - py) < 1e-12) return i * py * 100;
+    return (Math.pow(1 + i, py / cy) - 1) * cy * 100;
+  }
+
+  function tvmFV(n, i, pv, pmt, bgn) {
+    var g = bgn ? 1 + i : 1;
+    if (Math.abs(i) < 1e-12) return -(pv + pmt * n);
+    var f = Math.pow(1 + i, n);
+    return -(pv * f + pmt * g * (f - 1) / i);
+  }
+  function tvmPV(n, i, pmt, fv, bgn) {
+    var g = bgn ? 1 + i : 1;
+    if (Math.abs(i) < 1e-12) return -(fv + pmt * n);
+    var f = Math.pow(1 + i, n);
+    return -(fv + pmt * g * (f - 1) / i) / f;
+  }
+  function tvmPMT(n, i, pv, fv, bgn) {
+    var g = bgn ? 1 + i : 1;
+    if (Math.abs(n) < 1e-12) throw new BAError(5);
+    if (Math.abs(i) < 1e-12) return -(pv + fv) / n;
+    var f = Math.pow(1 + i, n);
+    return -(pv * f + fv) * i / (g * (f - 1));
+  }
+  function tvmN(i, pv, pmt, fv, bgn) {
+    var g = bgn ? 1 + i : 1;
+    if (Math.abs(i) < 1e-12) {
+      if (Math.abs(pmt) < 1e-12) throw new BAError(5);
+      return -(pv + fv) / pmt;
+    }
+    var a = pmt * g / i;
+    var num = a - fv, den = pv + a;
+    if (Math.abs(den) < 1e-15) throw new BAError(5);
+    var ratio = num / den;
+    if (ratio <= 0) throw new BAError(5);
+    return Math.log(ratio) / Math.log(1 + i);
+  }
+  function tvmBalance(p, i, pv, pmt, bgn) {
+    var g = bgn ? 1 + i : 1;
+    if (Math.abs(i) < 1e-12) return pv + pmt * p;
+    var f = Math.pow(1 + i, p);
+    return pv * f + pmt * g * (f - 1) / i;
+  }
+  /* solve f(x)=0 by scanning for sign changes then bisection */
+  function solveRoot(f, lo, hi, steps) {
+    steps = steps || 600;
+    var pts = [], k, x, prevX, prevY, y;
+    for (k = 0; k <= steps; k++) {
+      x = lo + (hi - lo) * k / steps;
+      try { y = f(x); } catch (e) { y = NaN; }
+      pts.push([x, y]);
+    }
+    var roots = [];
+    for (k = 1; k < pts.length; k++) {
+      prevX = pts[k - 1][0]; prevY = pts[k - 1][1];
+      x = pts[k][0]; y = pts[k][1];
+      if (!isFinite(prevY) || !isFinite(y)) continue;
+      if (prevY === 0) { roots.push(prevX); continue; }
+      if (prevY * y < 0) {
+        var a = prevX, b = x, fa = prevY;
+        for (var it = 0; it < 200; it++) {
+          var mid = (a + b) / 2, fm = f(mid);
+          if (!isFinite(fm)) break;
+          if (fa * fm <= 0) { b = mid; } else { a = mid; fa = fm; }
+          if (Math.abs(b - a) < 1e-14) break;
+        }
+        roots.push((a + b) / 2);
+      }
+    }
+    if (!roots.length) return null;
+    roots.sort(function (p, q) { return Math.abs(p) - Math.abs(q); });
+    return roots[0];
+  }
+
+  function tvmIY(n, pv, pmt, fv, bgn, py, cy) {
+    if (Math.abs(n) < 1e-12) throw new BAError(5);
+    var f = function (i) {
+      var g = bgn ? 1 + i : 1;
+      if (Math.abs(i) < 1e-10) return pv + pmt * n + fv;
+      var ff = Math.pow(1 + i, n);
+      return pv * ff + pmt * g * (ff - 1) / i + fv;
+    };
+    var i = solveRoot(f, -0.999999, 9.9999, 1200);
+    if (i === null) throw new BAError(5);
+    return annualFromPeriodic(i, py, cy);
+  }
+
+  function npv(rate, flows) {
+    var v = flows[0].c, t = 0, j, k;
+    for (j = 1; j < flows.length; j++) {
+      for (k = 0; k < flows[j].f; k++) { t += 1; v += flows[j].c / Math.pow(1 + rate, t); }
+    }
+    return v;
+  }
+  function irr(flows) {
+    var f = function (i) { return npv(i, flows); };
+    var i = solveRoot(f, -0.999999, 9.9999, 2000);
+    if (i === null) throw new BAError(5);
+    return i * 100;
+  }
+
+  /* bond price per 100 par, SIA formulas */
+  function couponDates(rdt, freq, count) {
+    var dates = [];
+    var eom = rdt.d === daysInMonth(rdt.y, rdt.m);
+    for (var k = 0; k <= count; k++) {
+      var dt = addMonths(rdt, -Math.round(k * 12 / freq));
+      if (eom) dt = { y: dt.y, m: dt.m, d: daysInMonth(dt.y, dt.m) };
+      dates.push(dt);
+    }
+    return dates;
+  }
+  function bondPrice(o) {
+    var freq = o.freq, method = o.dayCount;
+    var cpn = o.cpn / 100;
+    var y = o.yld / 100;
+    var m = freq;
+    var desc = couponDates(o.rdt, freq, 240);
+    var dates = desc.slice().reverse(); /* ascending, last element = redemption date */
+    var idx = -1, k;
+    for (k = 0; k < dates.length; k++) {
+      if (cmpDate(dates[k], o.sdt) > 0) { idx = k; break; }
+    }
+    if (idx < 1) throw new BAError(4);
+    var ncd = dates[idx], pcd = dates[idx - 1];
+    var E = daysBetween(pcd, ncd, method);
+    var A = daysBetween(pcd, o.sdt, method);
+    var DSC = daysBetween(o.sdt, ncd, method);
+    var N = dates.length - idx; /* coupons from ncd to redemption inclusive */
+    var coupon = 100 * cpn / m;
+    var accrued = coupon * (A / E);
+    var price, kk;
+    if (N === 1) {
+      price = (o.rv + coupon) / (1 + (DSC / E) * (y / m)) - accrued;
+    } else {
+      var disc = 1 + y / m;
+      price = o.rv / Math.pow(disc, (N - 1) + DSC / E);
+      for (kk = 1; kk <= N; kk++) price += coupon / Math.pow(disc, (kk - 1) + DSC / E);
+      price -= accrued;
+    }
+    return { price: price, ai: accrued, E: E, A: A, DSC: DSC, N: N };
+  }
+  function bondYield(o) {
+    var target = o.pri;
+    var f = function (yld) {
+      var r = bondPrice({ sdt: o.sdt, cpn: o.cpn, rdt: o.rdt, rv: o.rv, dayCount: o.dayCount, freq: o.freq, yld: yld });
+      return r.price - target;
+    };
+    var y = solveRoot(f, -99, 999, 800);
+    if (y === null) throw new BAError(5);
+    return y;
+  }
+
+  /* depreciation: returns {dep, rbv, rdv} for year yr */
+  function depreciation(o) {
+    var method = o.method, cost = o.cst, sal = o.sal, life = o.lif;
+    var yr = Math.max(1, Math.floor(o.yr));
+    var f1 = (13 - o.m01) / 12; /* fraction of the first year */
+    if (!(f1 >= 0)) f1 = 1;
+    if (f1 > 1) f1 = 1;
+    var total = cost - sal;
+    var acc = 0, dep = 0, k, rbv, cap, dbDep, slDep, remLife, yearsLeft, annual;
+
+    if (method === 'SL' || method === 'SLF') {
+      annual = total / life;
+      for (k = 1; k <= yr; k++) {
+        cap = total - acc;
+        dep = k === 1 ? annual * f1 : annual;
+        if (dep > cap) dep = cap;
+        acc += dep;
+      }
+    } else if (method === 'SYD') {
+      var n = Math.round(life);
+      for (k = 1; k <= yr; k++) {
+        cap = total - acc;
+        yearsLeft = n - (k - 1);
+        if (yearsLeft <= 0) { dep = 0; } else {
+          dep = cap * yearsLeft / (yearsLeft * (yearsLeft + 1) / 2);
+          if (k === 1) dep = dep * f1;
+        }
+        if (dep > cap) dep = cap;
+        acc += dep;
+      }
+    } else if (method === 'DB' || method === 'DBX' || method === 'DBF') {
+      var rate = (o.db || 200) / 100 / life;
+      for (k = 1; k <= yr; k++) {
+        rbv = cost - acc;
+        cap = total - acc;
+        dbDep = rbv * rate * (k === 1 ? f1 : 1);
+        if (method === 'DBX') {
+          remLife = life + (1 - f1) - (k - 1);
+          slDep = (rbv - sal) / (remLife > 0 ? remLife : 1);
+          if (slDep > dbDep) dbDep = slDep;
+        }
+        dep = dbDep > cap ? cap : dbDep;
+        if (dep < 0) dep = 0;
+        acc += dep;
+      }
+    }
+    var rbvOut = cost - acc;
+    var rdvOut = rbvOut - sal;
+    if (Math.abs(rdvOut) < 1e-9) rdvOut = 0;
+    return { dep: dep, rbv: rbvOut, rdv: rdvOut, acc: acc };
+  }
+
+  return {
+    roundTo: roundTo, formatNumber: formatNumber,
+    BAError: BAError, fact: fact, nCr: nCr, nPr: nPr,
+    periodicRate: periodicRate, annualFromPeriodic: annualFromPeriodic,
+    tvmFV: tvmFV, tvmPV: tvmPV, tvmPMT: tvmPMT, tvmN: tvmN, tvmIY: tvmIY,
+    tvmBalance: tvmBalance, solveRoot: solveRoot,
+    npv: npv, irr: irr,
+    bondPrice: bondPrice, bondYield: bondYield,
+    depreciation: depreciation,
+    days30360: days30360, daysBetween: daysBetween, addMonths: addMonths,
+    parseDateInput: parseDateInput, dateToInput: dateToInput, dateLabel: dateLabel,
+    validDate: validDate, daysInMonth: daysInMonth, isLeap: isLeap
+  };
+});
+
+/* calc.js */
+/* BA II Plus calculator state machine: keys, worksheets, display.
+   Depends on engine.js (BA2 engine functions). */
+(function (root, factory) {
+  var eng = (typeof module === 'object' && module.exports) ? require('./engine.js') : root.BA2;
+  var api = factory(eng);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.BA2Calc = api;
+})(typeof self !== 'undefined' ? self : this, function (E) {
+  'use strict';
+
+  var SECOND = {
+    CPT: 'QUIT', ENTER: 'SET', UP: 'DEL', DOWN: 'INS',
+    N: 'XPY', IY: 'PY', PV: 'AMORT', PMT: 'BGN', FV: 'CLRT',
+    PCT: 'K', DIV: 'RAND', INV: 'HYP', LP: 'SIN', RP: 'COS', POW: 'TAN',
+    MUL: 'XFACT', LN: 'EX', D7: 'DATA', D8: 'STAT', D9: 'BOND',
+    MINUS: 'NPR', STO: 'ROUND', D4: 'DEPR', D5: 'DELTA', D6: 'BRKEVN',
+    PLUS: 'NCR', D1: 'DATE', D2: 'ICONV', D3: 'PROFIT', EQ: 'ANS',
+    CEC: 'CLRW', D0: 'MEM', DOT: 'FORMAT', SIGN: 'RESET'
+  };
+
+  var KEYLIST = [
+    { id: 'CPT', label: 'CPT', sec: 'QUIT', r: 1, c: 1 },
+    { id: 'ENTER', label: 'ENTER', sec: 'SET', r: 1, c: 2 },
+    { id: 'UP', label: '\u2191', sec: 'DEL', r: 1, c: 3 },
+    { id: 'DOWN', label: '\u2193', sec: 'INS', r: 1, c: 4 },
+    { id: 'ON', label: 'ON/OFF', sec: null, r: 1, c: 5 },
+    { id: '2ND', label: '2nd', sec: null, r: 2, c: 1 },
+    { id: 'CF', label: 'CF', sec: null, r: 2, c: 2 },
+    { id: 'NPV', label: 'NPV', sec: null, r: 2, c: 3 },
+    { id: 'IRR', label: 'IRR', sec: null, r: 2, c: 4 },
+    { id: 'RIGHT', label: '\u2192', sec: null, r: 2, c: 5 },
+    { id: 'N', label: 'N', sec: 'xP/Y', r: 3, c: 1 },
+    { id: 'IY', label: 'I/Y', sec: 'P/Y', r: 3, c: 2 },
+    { id: 'PV', label: 'PV', sec: 'AMORT', r: 3, c: 3 },
+    { id: 'PMT', label: 'PMT', sec: 'BGN', r: 3, c: 4 },
+    { id: 'FV', label: 'FV', sec: 'CLR TVM', r: 3, c: 5 },
+    { id: 'PCT', label: '%', sec: 'K', r: 4, c: 1 },
+    { id: 'SQRT', label: '\u221Ax', sec: null, r: 4, c: 2 },
+    { id: 'SQR', label: 'x\u00B2', sec: null, r: 4, c: 3 },
+    { id: 'RECIP', label: '1/x', sec: null, r: 4, c: 4 },
+    { id: 'DIV', label: '\u00F7', sec: 'Rand', r: 4, c: 5 },
+    { id: 'INV', label: 'INV', sec: 'HYP', r: 5, c: 1 },
+    { id: 'LP', label: '(', sec: 'SIN', r: 5, c: 2 },
+    { id: 'RP', label: ')', sec: 'COS', r: 5, c: 3 },
+    { id: 'POW', label: 'y\u02E3', sec: 'TAN', r: 5, c: 4 },
+    { id: 'MUL', label: '\u00D7', sec: 'x!', r: 5, c: 5 },
+    { id: 'LN', label: 'LN', sec: 'e\u02E3', r: 6, c: 1 },
+    { id: 'D7', label: '7', sec: 'Data', r: 6, c: 2 },
+    { id: 'D8', label: '8', sec: 'Stat', r: 6, c: 3 },
+    { id: 'D9', label: '9', sec: 'Bond', r: 6, c: 4 },
+    { id: 'MINUS', label: '\u2212', sec: 'nPr', r: 6, c: 5 },
+    { id: 'STO', label: 'STO', sec: 'Round', r: 7, c: 1 },
+    { id: 'D4', label: '4', sec: 'Depr', r: 7, c: 2 },
+    { id: 'D5', label: '5', sec: '\u0394%', r: 7, c: 3 },
+    { id: 'D6', label: '6', sec: 'Brkevn', r: 7, c: 4 },
+    { id: 'PLUS', label: '+', sec: 'nCr', r: 7, c: 5 },
+    { id: 'RCL', label: 'RCL', sec: null, r: 8, c: 1 },
+    { id: 'D1', label: '1', sec: 'Date', r: 8, c: 2 },
+    { id: 'D2', label: '2', sec: 'I Conv', r: 8, c: 3 },
+    { id: 'D3', label: '3', sec: 'Profit', r: 8, c: 4 },
+    { id: 'EQ', label: '=', sec: 'ANS', r: 8, c: 5, span: 2 },
+    { id: 'CEC', label: 'CE/C', sec: 'CLR Work', r: 9, c: 1 },
+    { id: 'D0', label: '0', sec: 'MEM', r: 9, c: 2 },
+    { id: 'DOT', label: '.', sec: 'Format', r: 9, c: 3 },
+    { id: 'SIGN', label: '+|\u2212', sec: 'Reset', r: 9, c: 4 }
+  ];
+
+  var DIGITS = { D0: '0', D1: '1', D2: '2', D3: '3', D4: '4', D5: '5', D6: '6', D7: '7', D8: '8', D9: '9' };
+
+  function num(v) { return Number(v); }
+
+  function Calculator() {
+    this.reset(true);
+  }
+
+  Calculator.prototype.reset = function (hard) {
+    var s = this;
+    s.N = 0; s.IY = 0; s.PV = 0; s.PMT = 0; s.FV = 0;
+    s.PY = 1; s.CY = 1; s.bgn = false;
+    s.dec = 2; s.angle = 'DEG'; s.dateFmt = 'US'; s.sepFmt = 'US'; s.calcMode = 'CHN';
+    s.mem = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    s.cf0 = 0; s.flows = []; s.npvI = 0; s.npvVal = 0; s.irrVal = 0;
+    s.amort = { p1: 1, p2: 1 };
+    s.bond = { sdt: { y: 1990, m: 12, d: 31 }, cpn: 0, rdt: { y: 1990, m: 12, d: 31 }, rv: 100, dayCount: 'ACT', freq: 2, yld: 0, pri: 0 };
+    s.depr = { method: 'SL', db: 200, lif: 1, m01: 1, dt1: { y: 1990, m: 12, d: 31 }, cst: 0, sal: 0, yr: 1 };
+    s.data = []; s.statMethod = 'LIN';
+    s.date = { dt1: { y: 1990, m: 12, d: 31 }, dt2: { y: 1990, m: 12, d: 31 }, dayCount: 'ACT' };
+    s.iconv = { nom: 0, eff: 0, cy: 1 };
+    s.pct = { old: 0, nw: 0, ch: 0, pd: 0 };
+    s.profit = { cst: 0, sel: 0, mar: 0 };
+    s.brk = { fc: 0, vc: 0, p: 0, pft: 0, q: 0 };
+    s.ws = null; s.wsIndex = 0;
+    s.entry = ''; s.entryActive = false;
+    s.second = false; s.inv = false; s.hyp = false;
+    s.storePending = false; s.storeOp = null; s.recallPending = false;
+    s.displayValue = 0; s.label = ''; s.ind = [];
+    s.lastAnswer = 0; s.lastOp = null; s.lastOperand = null;
+    s.acc = 0; s.op = null; s.valStack = []; s.opStack = []; s.parenStack = [];
+    s.justEntered = false; s.justComputed = false;
+    s.error = null; s.off = false;
+    s.entryHistory = '';
+  };
+
+  /* ---------- display ---------- */
+  Calculator.prototype.fmt = function (v) {
+    var d = this.dec;
+    if (v === '' || v === undefined || v === null) return '0';
+    if (typeof v === 'string') return v;
+    return E.formatNumber(v, d, this.sepFmt);
+  };
+
+  Calculator.prototype.currentValue = function () {
+    if (this.entryActive) {
+      if (this.entry === '' || this.entry === '-' || this.entry === '.') return 0;
+      return num(this.entry);
+    }
+    return this.displayValue;
+  };
+
+  Calculator.prototype.display = function () {
+    var ind = [];
+    if (this.second) ind.push('2nd');
+    if (this.inv) ind.push('INV');
+    if (this.hyp) ind.push('HYP');
+    if (this.bgn) ind.push('BGN');
+    if (this.calcMode === 'AOS') ind.push('AOS');
+    var text;
+    if (this.entryActive) {
+      text = this.entry === '' ? '0' : this.entry;
+      if (this.entry.indexOf('.') < 0) {
+        var neg = text.charAt(0) === '-';
+        var body = neg ? text.slice(1) : text;
+        var grp = body.replace(/\B(?=(\d{3})+(?!\d))/g, this.sepFmt === 'EUR' ? '.' : ',');
+        text = (neg ? '-' : '') + grp;
+      } else {
+        var p = text.split('.');
+        var ng = p[0].charAt(0) === '-';
+        var bd = ng ? p[0].slice(1) : p[0];
+        p[0] = (ng ? '-' : '') + bd.replace(/\B(?=(\d{3})+(?!\d))/g, this.sepFmt === 'EUR' ? '.' : ',');
+        text = p[0] + (this.sepFmt === 'EUR' ? ',' : '.') + p[1];
+      }
+    } else {
+      text = this.fmt(this.displayValue);
+    }
+    if (this.error) text = 'Error ' + this.error;
+    var ws = this.ws ? this.wsInfo() : null;
+    return {
+      label: ws ? ws.label : '',
+      text: text,
+      indicators: ind,
+      ws: this.ws,
+      field: ws ? ws.field : null,
+      fieldType: ws ? ws.type : null,
+      fieldName: ws ? ws.name : '',
+      fieldIndex: this.wsIndex,
+      fieldCount: ws ? ws.count : 0,
+      entered: this.justEntered,
+      computed: this.justComputed
+    };
+  };
+
+  /* ---------- entry ---------- */
+  Calculator.prototype.typeDigit = function (d) {
+    if (this.justComputed || this.justEntered) { this.entryActive = false; this.justComputed = false; }
+    if (!this.entryActive) { this.entry = ''; this.entryActive = true; }
+    if (this.entry === '0') this.entry = '';
+    if (this.entry.length < 15) this.entry += d;
+  };
+  Calculator.prototype.typeDot = function () {
+    if (!this.entryActive) { this.entry = '0'; this.entryActive = true; }
+    if (this.entry.indexOf('.') < 0) this.entry += '.';
+  };
+  Calculator.prototype.typeSign = function () {
+    if (this.entryActive) {
+      if (this.entry.charAt(0) === '-') this.entry = this.entry.slice(1);
+      else this.entry = '-' + this.entry;
+      return;
+    }
+    this.displayValue = -this.displayValue;
+  };
+  Calculator.prototype.backspace = function () {
+    if (!this.entryActive) return;
+    this.entry = this.entry.slice(0, -1);
+    if (this.entry === '' || this.entry === '-') { this.entryActive = false; }
+  };
+
+  /* ---------- arithmetic (Chn and AOS) ---------- */
+  function prec(op) { return (op === '+' || op === '-') ? 1 : 2; }
+  function apply(op, a, b) {
+    switch (op) {
+      case '+': return a + b;
+      case '-': return a - b;
+      case '*': return a * b;
+      case '/': if (b === 0) throw new E.BAError(1); return a / b;
+      case '^': return Math.pow(a, b);
+    }
+    return b;
+  }
+  Calculator.prototype.commitEntry = function () {
+    var v = this.currentValue();
+    this.entryActive = false;
+    this.entry = '';
+    return v;
+  };
+  Calculator.prototype.operator = function (op) {
+    var v = this.commitEntry();
+    if (this.calcMode === 'CHN') {
+      if (this.op) {
+        this.acc = apply(this.op, this.acc, v);
+      } else {
+        this.acc = v;
+      }
+      this.op = op;
+      this.displayValue = this.acc;
+      this.lastOp = op; this.lastOperand = null;
+    } else {
+      this.valStack.push(v);
+      while (this.opStack.length && prec(this.opStack[this.opStack.length - 1]) >= prec(op)) {
+        var o = this.opStack.pop(), b = this.valStack.pop(), a = this.valStack.pop();
+        this.valStack.push(apply(o, a, b));
+      }
+      this.opStack.push(op);
+      this.displayValue = this.valStack[this.valStack.length - 1];
+    }
+    this.justComputed = false;
+    this.justEntered = false;
+  };
+  Calculator.prototype.equals = function () {
+    var v = this.commitEntry();
+    var res;
+    if (this.calcMode === 'CHN') {
+      if (this.op) {
+        res = apply(this.op, this.acc, v);
+        this.lastOperand = v;
+        this.acc = res;
+        this.displayValue = res;
+        if (!this.kOn) this.op = null;
+      } else {
+        res = v;
+        this.displayValue = res;
+      }
+    } else {
+      this.valStack.push(v);
+      while (this.opStack.length) {
+        var o = this.opStack.pop(), b = this.valStack.pop(), a = this.valStack.pop();
+        this.valStack.push(apply(o, a, b));
+      }
+      res = this.valStack.pop();
+      this.valStack = [];
+      this.displayValue = res;
+    }
+    this.lastAnswer = res;
+    this.justComputed = true;
+    return res;
+  };
+  Calculator.prototype.percent = function () {
+    var v = this.currentValue();
+    var base = (this.op === '+' || this.op === '-') ? this.acc : 1;
+    var p = base * v / 100;
+    this.entry = String(p);
+    this.entryActive = true;
+  };
+  Calculator.prototype.unary = function (fn) {
+    var v = this.currentValue();
+    var r = fn(v);
+    this.entryActive = false;
+    this.entry = '';
+    this.displayValue = r;
+    this.justComputed = true;
+    this.lastAnswer = r;
+  };
+
+
+  /* ---------- worksheets ---------- */
+  var WS_FIELDS = {
+    PY: [
+      { id: 'P/Y', type: 'enter', name: 'PY' },
+      { id: 'C/Y', type: 'enter', name: 'CY' }
+    ],
+    AMORT: [
+      { id: 'P1', type: 'enter', name: 'P1' },
+      { id: 'P2', type: 'enter', name: 'P2' },
+      { id: 'BAL', type: 'auto', name: 'BAL' },
+      { id: 'PRN', type: 'auto', name: 'PRN' },
+      { id: 'INT', type: 'auto', name: 'INT' }
+    ],
+    NPV: [
+      { id: 'I', type: 'enter', name: 'I' },
+      { id: 'NPV', type: 'compute', name: 'NPV' }
+    ],
+    IRR: [
+      { id: 'IRR', type: 'compute', name: 'IRR' }
+    ],
+    BOND: [
+      { id: 'SDT', type: 'date', name: 'SDT' },
+      { id: 'CPN', type: 'enter', name: 'CPN' },
+      { id: 'RDT', type: 'date', name: 'RDT' },
+      { id: 'RV', type: 'enter', name: 'RV' },
+      { id: 'DCT', type: 'setting', name: 'DCT' },
+      { id: 'FRQ', type: 'setting', name: 'FRQ' },
+      { id: 'YLD', type: 'mixed', name: 'YLD' },
+      { id: 'PRI', type: 'mixed', name: 'PRI' },
+      { id: 'AI', type: 'auto', name: 'AI' }
+    ],
+    DEPR: [
+      { id: 'METH', type: 'setting', name: 'METH' },
+      { id: 'DB', type: 'enter', name: 'DB' },
+      { id: 'LIF', type: 'enter', name: 'LIF' },
+      { id: 'M01', type: 'enter', name: 'M01' },
+      { id: 'DT1', type: 'date', name: 'DT1' },
+      { id: 'CST', type: 'enter', name: 'CST' },
+      { id: 'SAL', type: 'enter', name: 'SAL' },
+      { id: 'YR', type: 'enter', name: 'YR' },
+      { id: 'DEP', type: 'auto', name: 'DEP' },
+      { id: 'RBV', type: 'auto', name: 'RBV' },
+      { id: 'RDV', type: 'auto', name: 'RDV' }
+    ],
+    STAT: [
+      { id: 'METH', type: 'setting', name: 'METH' },
+      { id: 'n', type: 'auto', name: 'n' },
+      { id: 'XBAR', type: 'auto', name: 'XBAR' },
+      { id: 'SX', type: 'auto', name: 'SX' },
+      { id: 'SIGX', type: 'auto', name: 'SIGX' },
+      { id: 'YBAR', type: 'auto', name: 'YBAR' },
+      { id: 'SY', type: 'auto', name: 'SY' },
+      { id: 'SIGY', type: 'auto', name: 'SIGY' },
+      { id: 'A', type: 'auto', name: 'A' },
+      { id: 'B', type: 'auto', name: 'B' },
+      { id: 'R', type: 'auto', name: 'R' },
+      { id: 'XP', type: 'mixed', name: 'XP' },
+      { id: 'YP', type: 'mixed', name: 'YP' },
+      { id: 'SUMX', type: 'auto', name: 'SUMX' },
+      { id: 'SUMX2', type: 'auto', name: 'SUMX2' },
+      { id: 'SUMY', type: 'auto', name: 'SUMY' },
+      { id: 'SUMY2', type: 'auto', name: 'SUMY2' },
+      { id: 'SUMXY', type: 'auto', name: 'SUMXY' }
+    ],
+    DATE: [
+      { id: 'DT1', type: 'date', name: 'DT1' },
+      { id: 'DT2', type: 'date', name: 'DT2' },
+      { id: 'DBD', type: 'compute', name: 'DBD' },
+      { id: 'DCT', type: 'setting', name: 'DCT' }
+    ],
+    ICONV: [
+      { id: 'NOM', type: 'mixed', name: 'NOM' },
+      { id: 'EFF', type: 'mixed', name: 'EFF' },
+      { id: 'C/Y', type: 'enter', name: 'CY' }
+    ],
+    PCT: [
+      { id: 'OLD', type: 'mixed', name: 'OLD' },
+      { id: 'NEW', type: 'mixed', name: 'NEW' },
+      { id: '%CH', type: 'mixed', name: 'CH' },
+      { id: '#PD', type: 'mixed', name: 'PD' }
+    ],
+    PROFIT: [
+      { id: 'CST', type: 'mixed', name: 'CST' },
+      { id: 'SEL', type: 'mixed', name: 'SEL' },
+      { id: 'MAR', type: 'mixed', name: 'MAR' }
+    ],
+    BRKEVN: [
+      { id: 'FC', type: 'mixed', name: 'FC' },
+      { id: 'VC', type: 'mixed', name: 'VC' },
+      { id: 'P', type: 'mixed', name: 'P' },
+      { id: 'PFT', type: 'mixed', name: 'PFT' },
+      { id: 'Q', type: 'mixed', name: 'Q' }
+    ],
+    FORMAT: [
+      { id: 'DEC', type: 'enter', name: 'DEC' },
+      { id: 'ANG', type: 'setting', name: 'ANG' },
+      { id: 'DFT', type: 'setting', name: 'DFT' },
+      { id: 'SEP', type: 'setting', name: 'SEP' },
+      { id: 'CLR', type: 'setting', name: 'CLR' }
+    ],
+    MEM: []
+  };
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  Calculator.prototype.cfFieldList = function () {
+    var f = [{ id: 'CFo', type: 'enter', name: 'CFo', idx: 0 }];
+    var n = Math.max(1, this.flows.length);
+    for (var i = 0; i < n; i++) {
+      f.push({ id: 'C' + pad2(i + 1), type: 'enter', name: 'C', idx: i, kind: 'c' });
+      f.push({ id: 'F' + pad2(i + 1), type: 'enter', name: 'F', idx: i, kind: 'f' });
+    }
+    return f;
+  };
+
+  Calculator.prototype.dataFieldList = function () {
+    var f = [];
+    var n = Math.max(1, this.data.length);
+    for (var i = 0; i < n; i++) {
+      f.push({ id: 'X' + pad2(i + 1), type: 'enter', name: 'X', idx: i, kind: 'x' });
+      f.push({ id: 'Y' + pad2(i + 1), type: 'enter', name: 'Y', idx: i, kind: 'y' });
+    }
+    return f;
+  };
+  Calculator.prototype.memFieldList = function () {
+    var f = [];
+    for (var i = 0; i < 10; i++) f.push({ id: 'M' + i, type: 'enter', name: 'M', idx: i });
+    return f;
+  };
+
+  Calculator.prototype.wsFields = function () {
+    if (!this.ws) return [];
+    if (this.ws === 'CF') return this.cfFieldList();
+    if (this.ws === 'DATA') return this.dataFieldList();
+    if (this.ws === 'MEM') return this.memFieldList();
+    var list = WS_FIELDS[this.ws] || [];
+    if (this.ws === 'DEPR') {
+      list = list.filter(function (f) {
+        if (f.id === 'DB') return this.depr.method === 'DB' || this.depr.method === 'DBX' || this.depr.method === 'DBF';
+        if (f.id === 'DT1') return this.depr.method === 'SLF' || this.depr.method === 'DBF';
+        return true;
+      }, this);
+    }
+    if (this.ws === 'STAT') {
+      list = list.filter(function (f) {
+        if (f.id === 'METH' || f.id === 'n' || f.id === 'SUMX' || f.id === 'SUMX2') return true;
+        if (this.statMethod === '1-V') return ['XBAR', 'SX', 'SIGX', 'XP'].indexOf(f.id) >= 0;
+        return true;
+      }, this);
+    }
+    return list;
+  };
+
+  Calculator.prototype.wsInfo = function () {
+    var list = this.wsFields();
+    var i = Math.min(this.wsIndex, list.length - 1);
+    if (i < 0) i = 0;
+    var f = list[i] || { id: '', type: 'enter', name: '' };
+    return { field: f, label: f.id, type: f.type, name: f.name, count: list.length, index: i };
+  };
+
+  Calculator.prototype.wsValue = function (f) {
+    var s = this;
+    switch (s.ws) {
+      case 'PY': return f.id === 'P/Y' ? s.PY : s.CY;
+      case 'AMORT': {
+        var r = s.amortValues();
+        if (f.id === 'P1') return s.amort.p1;
+        if (f.id === 'P2') return s.amort.p2;
+        if (f.id === 'BAL') return r.bal;
+        if (f.id === 'PRN') return r.prn;
+        if (f.id === 'INT') return r.int;
+        break;
+      }
+      case 'NPV': return f.id === 'I' ? s.npvI : s.npvVal;
+      case 'IRR': return s.irrVal;
+      case 'BOND': {
+        if (f.id === 'SDT') return E.dateToInput(s.bond.sdt, s.dateFmt === 'EUR');
+        if (f.id === 'RDT') return E.dateToInput(s.bond.rdt, s.dateFmt === 'EUR');
+        if (f.id === 'CPN') return s.bond.cpn;
+        if (f.id === 'RV') return s.bond.rv;
+        if (f.id === 'DCT') return s.bond.dayCount === 'ACT' ? 'ACT' : '360';
+        if (f.id === 'FRQ') return s.bond.freq === 2 ? '2/Y' : '1/Y';
+        if (f.id === 'YLD') return s.bond.yld;
+        if (f.id === 'PRI') return s.bond.pri;
+        if (f.id === 'AI') return s.bondAI();
+        break;
+      }
+      case 'DEPR': {
+        var d = s.depr;
+        if (f.id === 'METH') return d.method;
+        if (f.id === 'DB') return d.db;
+        if (f.id === 'LIF') return d.lif;
+        if (f.id === 'M01') return d.m01;
+        if (f.id === 'DT1') return E.dateToInput(d.dt1, s.dateFmt === 'EUR');
+        if (f.id === 'CST') return d.cst;
+        if (f.id === 'SAL') return d.sal;
+        if (f.id === 'YR') return d.yr;
+        var res = s.deprValues();
+        if (f.id === 'DEP') return res.dep;
+        if (f.id === 'RBV') return res.rbv;
+        if (f.id === 'RDV') return res.rdv;
+        break;
+      }
+      case 'STAT':
+        if (f.id === 'METH') return s.statMethod;
+        return s.statValue(f.id);
+      case 'DATE': {
+        if (f.id === 'DT1') return E.dateToInput(s.date.dt1, s.dateFmt === 'EUR');
+        if (f.id === 'DT2') return E.dateToInput(s.date.dt2, s.dateFmt === 'EUR');
+        if (f.id === 'DBD') return s.dbdValue();
+        if (f.id === 'DCT') return s.date.dayCount === 'ACT' ? 'ACT' : '360';
+        break;
+      }
+      case 'ICONV': {
+        if (f.id === 'NOM') return s.iconv.nom;
+        if (f.id === 'EFF') return s.iconv.eff;
+        if (f.id === 'C/Y') return s.iconv.cy;
+        break;
+      }
+      case 'PCT': {
+        if (f.id === 'OLD') return s.pct.old;
+        if (f.id === 'NEW') return s.pct.nw;
+        if (f.id === '%CH') return s.pct.ch;
+        if (f.id === '#PD') return s.pct.pd;
+        break;
+      }
+      case 'PROFIT': {
+        if (f.id === 'CST') return s.profit.cst;
+        if (f.id === 'SEL') return s.profit.sel;
+        if (f.id === 'MAR') return s.profit.mar;
+        break;
+      }
+      case 'BRKEVN': {
+        if (f.id === 'FC') return s.brk.fc;
+        if (f.id === 'VC') return s.brk.vc;
+        if (f.id === 'P') return s.brk.p;
+        if (f.id === 'PFT') return s.brk.pft;
+        if (f.id === 'Q') return s.brk.q;
+        break;
+      }
+      case 'FORMAT': {
+        if (f.id === 'DEC') return s.dec;
+        if (f.id === 'ANG') return s.angle;
+        if (f.id === 'DFT') return s.dateFmt === 'US' ? 'US' : 'EUR';
+        if (f.id === 'SEP') return s.sepFmt === 'US' ? 'US' : 'EUR';
+        if (f.id === 'CLR') return s.calcMode === 'CHN' ? 'Chn' : 'AOS';
+        break;
+      }
+      case 'CF': {
+        if (f.id === 'CFo') return s.cf0;
+        var fl = s.flows[f.idx] || { c: 0, f: 1 };
+        return f.kind === 'f' ? fl.f : fl.c;
+      }
+      case 'DATA': {
+        var row = s.data[f.idx] || { x: 0, y: 1 };
+        return f.kind === 'y' ? row.y : row.x;
+      }
+      case 'MEM': return s.mem[f.idx];
+    }
+    return 0;
+  };
+
+  /* ---------- worksheet computations ---------- */
+  function usedFlows(s) {
+    var n = s.flows.length;
+    while (n > 0 && !s.flows[n - 1].used) n--;
+    return s.flows.slice(0, n);
+  }
+
+  Calculator.prototype.amortValues = function () {
+    var s = this;
+    var i = E.periodicRate(s.IY, s.PY, s.CY);
+    var pmt = E.roundTo(s.PMT, s.dec);
+    var p1 = Math.max(1, Math.round(s.amort.p1));
+    var p2 = Math.max(p1, Math.round(s.amort.p2));
+    var bal = s.PV, int = 0, prn = 0, k, interest, principal;
+    for (k = 1; k <= p2; k++) {
+      if (s.bgn && k === 1) { interest = 0; principal = pmt; }
+      else { interest = E.roundTo(bal * i, s.dec); principal = pmt + interest; }
+      bal = bal + principal;
+      if (k >= p1) { int += interest; prn += principal; }
+    }
+    return { bal: bal, prn: prn, int: -int };
+  };
+
+  Calculator.prototype.bondCalc = function () {
+    var b = this.bond;
+    return E.bondPrice({ sdt: b.sdt, cpn: b.cpn, rdt: b.rdt, rv: b.rv, dayCount: b.dayCount, freq: b.freq, yld: b.yld });
+  };
+  Calculator.prototype.bondAI = function () {
+    try { return this.bondCalc().ai; } catch (e) { return 0; }
+  };
+  Calculator.prototype.deprValues = function () {
+    var d = this.depr;
+    return E.depreciation({ method: d.method, db: d.db, lif: d.lif, m01: d.m01, cst: d.cst, sal: d.sal, yr: d.yr });
+  };
+  Calculator.prototype.dbdValue = function () {
+    var d = this.date;
+    return E.daysBetween(d.dt1, d.dt2, d.dayCount);
+  };
+
+  Calculator.prototype.stats = function () {
+    var s = this, n = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
+    var m = s.statMethod;
+    var oneVar = m === '1-V';
+    var rows = s.data.filter(function (r) { return r && r.used; });
+    if (!rows.length) rows = s.data;
+    rows.forEach(function (row) {
+      var f = oneVar ? (row.y === undefined || row.y === 0 ? 1 : row.y) : 1;
+      var x = row.x, y = oneVar ? row.x : row.y;
+      if (!oneVar) {
+        if (m === 'Ln' || m === 'PWR') x = Math.log(row.x);
+        if (m === 'EXP' || m === 'PWR') y = Math.log(row.y);
+      }
+      n += f;
+      sx += f * x; sy += f * y;
+      sxx += f * x * x; syy += f * y * y; sxy += f * x * y;
+    });
+    var xbar = n ? sx / n : 0, ybar = n ? sy / n : 0;
+    var vx = n > 1 ? (sxx - n * xbar * xbar) / (n - 1) : 0;
+    var vy = n > 1 ? (syy - n * ybar * ybar) / (n - 1) : 0;
+    var sdx = Math.sqrt(Math.max(0, vx)), sdy = Math.sqrt(Math.max(0, vy));
+    var pdx = n ? Math.sqrt(Math.max(0, (sxx - n * xbar * xbar) / n)) : 0;
+    var pdy = n ? Math.sqrt(Math.max(0, (syy - n * ybar * ybar) / n)) : 0;
+    var b = 0, a = 0, r = 0;
+    var denom = (n * sxx - sx * sx);
+    if (!oneVar && Math.abs(denom) > 1e-12) {
+      b = (n * sxy - sx * sy) / denom;
+      a = ybar - b * xbar;
+      var rr = (n * sxy - sx * sy) / Math.sqrt(Math.max(1e-300, (n * sxx - sx * sx) * (n * syy - sy * sy)));
+      r = rr;
+    }
+    return { n: n, xbar: xbar, sx: sdx, sigx: pdx, ybar: ybar, sy: sdy, sigy: pdy, a: a, b: b, r: r, sumx: sx, sumx2: sxx, sumy: sy, sumy2: syy, sumxy: sxy, oneVar: oneVar };
+  };
+
+  Calculator.prototype.statValue = function (id) {
+    var st = this.stats();
+    var m = this.statMethod;
+    var aOut = st.a, bOut = st.b;
+    if (m === 'EXP' || m === 'PWR') aOut = Math.exp(st.a);
+    switch (id) {
+      case 'n': return st.n;
+      case 'XBAR': return st.xbar;
+      case 'SX': return st.sx;
+      case 'SIGX': return st.sigx;
+      case 'YBAR': return st.ybar;
+      case 'SY': return st.sy;
+      case 'SIGY': return st.sigy;
+      case 'A': return aOut;
+      case 'B': return bOut;
+      case 'R': return st.r;
+      case 'SUMX': return st.sumx;
+      case 'SUMX2': return st.sumx2;
+      case 'SUMY': return st.sumy;
+      case 'SUMY2': return st.sumy2;
+      case 'SUMXY': return st.sumxy;
+      case 'XP': {
+        var yp = this.statInputs && this.statInputs.yp;
+        if (yp === undefined) return 0;
+        if (m === 'LIN') return (yp - aOut) / bOut;
+        if (m === 'Ln') return Math.exp((yp - aOut) / bOut);
+        if (m === 'EXP') return Math.log(yp / aOut) / bOut;
+        if (m === 'PWR') return Math.pow(yp / aOut, 1 / bOut);
+        return 0;
+      }
+      case 'YP': {
+        var xp = this.statInputs && this.statInputs.xp;
+        if (xp === undefined) return 0;
+        if (m === 'LIN') return aOut + bOut * xp;
+        if (m === 'Ln') return aOut + bOut * Math.log(xp);
+        if (m === 'EXP') return aOut * Math.pow(bOut, xp);
+        if (m === 'PWR') return aOut * Math.pow(xp, bOut);
+        return 0;
+      }
+    }
+    return 0;
+  };
+
+  Calculator.prototype.openWS = function (name) {
+    this.ws = name;
+    this.wsIndex = 0;
+    this.entryActive = false;
+    this.entry = '';
+    var f = this.wsFields()[0];
+    if (f) this.displayValue = this.wsValue(f);
+  };
+
+  Calculator.prototype.setField = function (v) {
+    var s = this, info = s.wsInfo(), f = info.field;
+    var n = typeof v === 'number' ? v : s.currentValue();
+    switch (s.ws) {
+      case 'PY':
+        if (f.id === 'P/Y') { s.PY = n; s.CY = n; } else s.CY = n;
+        return;
+      case 'AMORT':
+        if (f.id === 'P1') s.amort.p1 = n; else if (f.id === 'P2') s.amort.p2 = n;
+        return;
+      case 'NPV': s.npvI = n; return;
+      case 'BOND':
+        if (f.id === 'SDT' || f.id === 'RDT') {
+          var dt = E.parseDateInput(n, s.dateFmt === 'EUR');
+          if (!dt) throw new E.BAError(6);
+          if (f.id === 'SDT') s.bond.sdt = dt; else s.bond.rdt = dt;
+        } else if (f.id === 'CPN') s.bond.cpn = n;
+        else if (f.id === 'RV') s.bond.rv = n;
+        else if (f.id === 'YLD') s.bond.yld = n;
+        else if (f.id === 'PRI') s.bond.pri = n;
+        return;
+      case 'DEPR':
+        if (f.id === 'DB') s.depr.db = n;
+        else if (f.id === 'LIF') s.depr.lif = n;
+        else if (f.id === 'M01') s.depr.m01 = n;
+        else if (f.id === 'CST') s.depr.cst = n;
+        else if (f.id === 'SAL') s.depr.sal = n;
+        else if (f.id === 'YR') s.depr.yr = n;
+        else if (f.id === 'DT1') {
+          var dt2 = E.parseDateInput(n, s.dateFmt === 'EUR');
+          if (!dt2) throw new E.BAError(6);
+          s.depr.dt1 = dt2;
+        }
+        return;
+      case 'DATE':
+        if (f.id === 'DT1' || f.id === 'DT2') {
+          var dt3 = E.parseDateInput(n, s.dateFmt === 'EUR');
+          if (!dt3) throw new E.BAError(6);
+          if (f.id === 'DT1') s.date.dt1 = dt3; else s.date.dt2 = dt3;
+        }
+        return;
+      case 'ICONV':
+        if (f.id === 'NOM') s.iconv.nom = n;
+        else if (f.id === 'EFF') s.iconv.eff = n;
+        else if (f.id === 'C/Y') s.iconv.cy = n;
+        return;
+      case 'PCT':
+        if (f.id === 'OLD') s.pct.old = n;
+        else if (f.id === 'NEW') s.pct.nw = n;
+        else if (f.id === '%CH') s.pct.ch = n;
+        else if (f.id === '#PD') s.pct.pd = n;
+        return;
+      case 'PROFIT':
+        if (f.id === 'CST') s.profit.cst = n;
+        else if (f.id === 'SEL') s.profit.sel = n;
+        else if (f.id === 'MAR') s.profit.mar = n;
+        return;
+      case 'BRKEVN':
+        if (f.id === 'FC') s.brk.fc = n;
+        else if (f.id === 'VC') s.brk.vc = n;
+        else if (f.id === 'P') s.brk.p = n;
+        else if (f.id === 'PFT') s.brk.pft = n;
+        else if (f.id === 'Q') s.brk.q = n;
+        return;
+      case 'FORMAT':
+        if (f.id === 'DEC') s.dec = Math.max(0, Math.min(9, Math.round(n)));
+        return;
+      case 'STAT':
+        if (f.id === 'XP') { s.statInputs = s.statInputs || {}; s.statInputs.xp = n; }
+        else if (f.id === 'YP') { s.statInputs = s.statInputs || {}; s.statInputs.yp = n; }
+        return;
+      case 'CF': {
+        if (f.id === 'CFo') { s.cf0 = n; return; }
+        if (!s.flows[f.idx]) s.flows[f.idx] = { c: 0, f: 1 };
+        if (f.kind === 'f') s.flows[f.idx].f = Math.max(0, Math.round(n));
+        else s.flows[f.idx].c = n;
+        s.flows[f.idx].used = true;
+        return;
+      }
+      case 'DATA': {
+        if (!s.data[f.idx]) s.data[f.idx] = { x: 0, y: 1 };
+        if (f.kind === 'y') s.data[f.idx].y = n; else s.data[f.idx].x = n;
+        s.data[f.idx].used = true;
+        return;
+      }
+      case 'MEM': s.mem[f.idx] = n; return;
+    }
+  };
+
+  Calculator.prototype.computeField = function () {
+    var s = this, info = s.wsInfo(), f = info.field;
+    var v;
+    switch (s.ws) {
+      case 'AMORT': {
+        var r = s.amortValues();
+        v = f.id === 'BAL' ? r.bal : f.id === 'PRN' ? r.prn : f.id === 'INT' ? r.int : 0;
+        break;
+      }
+      case 'NPV':
+        s.npvVal = E.npv(s.npvI / 100, [{ c: s.cf0 }].concat(usedFlows(s)));
+        v = s.npvVal;
+        break;
+      case 'IRR':
+        s.irrVal = E.irr([{ c: s.cf0 }].concat(usedFlows(s)));
+        v = s.irrVal;
+        break;
+      case 'BOND':
+        if (f.id === 'PRI') {
+          s.bond.pri = E.roundTo(s.bondCalc().price, s.dec);
+          v = s.bond.pri;
+        } else if (f.id === 'YLD') {
+          s.bond.yld = E.bondYield({ sdt: s.bond.sdt, cpn: s.bond.cpn, rdt: s.bond.rdt, rv: s.bond.rv, dayCount: s.bond.dayCount, freq: s.bond.freq, pri: s.bond.pri });
+          v = s.bond.yld;
+        } else v = s.bondAI();
+        break;
+      case 'DATE':
+        s.date.dbd = s.dbdValue();
+        v = s.date.dbd;
+        break;
+      case 'ICONV': {
+        var cy = s.iconv.cy || 1;
+        if (f.id === 'EFF') {
+          s.iconv.eff = (Math.pow(1 + s.iconv.nom / 100 / cy, cy) - 1) * 100;
+          v = s.iconv.eff;
+        } else if (f.id === 'NOM') {
+          s.iconv.nom = (Math.pow(1 + s.iconv.eff / 100, 1 / cy) - 1) * cy * 100;
+          v = s.iconv.nom;
+        }
+        break;
+      }
+      case 'PCT': {
+        var p = s.pct;
+        var pd = p.pd === 0 ? 1 : p.pd;
+        if (f.id === 'NEW') { p.nw = p.old * Math.pow(1 + p.ch / 100, pd); v = p.nw; }
+        else if (f.id === 'OLD') { p.old = p.nw / Math.pow(1 + p.ch / 100, pd); v = p.old; }
+        else if (f.id === '%CH') { p.ch = (Math.pow(p.nw / p.old, 1 / pd) - 1) * 100; v = p.ch; }
+        else if (f.id === '#PD') { p.pd = Math.log(p.nw / p.old) / Math.log(1 + p.ch / 100); v = p.pd; }
+        break;
+      }
+      case 'PROFIT': {
+        var pr = s.profit;
+        if (f.id === 'MAR') { pr.mar = pr.sel === 0 ? 0 : (pr.sel - pr.cst) / pr.sel * 100; v = pr.mar; }
+        else if (f.id === 'SEL') { pr.sel = pr.cst / (1 - pr.mar / 100); v = pr.sel; }
+        else if (f.id === 'CST') { pr.cst = pr.sel * (1 - pr.mar / 100); v = pr.cst; }
+        break;
+      }
+      case 'BRKEVN': {
+        var b2 = s.brk;
+        if (f.id === 'Q') { b2.q = (b2.fc + b2.pft) / (b2.p - b2.vc); v = b2.q; }
+        else if (f.id === 'PFT') { b2.pft = (b2.p - b2.vc) * b2.q - b2.fc; v = b2.pft; }
+        else if (f.id === 'P') { b2.p = (b2.fc + b2.pft) / b2.q + b2.vc; v = b2.p; }
+        else if (f.id === 'VC') { b2.vc = b2.p - (b2.fc + b2.pft) / b2.q; v = b2.vc; }
+        else if (f.id === 'FC') { b2.fc = (b2.p - b2.vc) * b2.q - b2.pft; v = b2.fc; }
+        break;
+      }
+      case 'DEPR':
+        if (f.id === 'YR') { s.depr.yr = Math.round(s.depr.yr) + 1; v = s.depr.yr; }
+        else v = s.wsValue(f);
+        break;
+      case 'STAT':
+        v = s.wsValue(f);
+        break;
+    }
+    if (v !== undefined && !isNaN(v)) {
+      s.lastOp = { type: s.ws, key: f.id };
+      s.displayValue = v;
+      s.justComputed = true;
+      s.entryActive = false;
+      s.entry = '';
+      s.lastAnswer = v;
+    }
+  };
+
+  /* ---------- settings ---------- */
+  Calculator.prototype.cycleSetting = function () {
+    var s = this, info = s.wsInfo(), f = info.field;
+    var order;
+    if (s.ws === 'BOND' && f.id === 'DCT') s.bond.dayCount = s.bond.dayCount === 'ACT' ? '360' : 'ACT';
+    else if (s.ws === 'BOND' && f.id === 'FRQ') s.bond.freq = s.bond.freq === 2 ? 1 : 2;
+    else if (s.ws === 'DATE' && f.id === 'DCT') s.date.dayCount = s.date.dayCount === 'ACT' ? '360' : 'ACT';
+    else if (s.ws === 'DEPR' && f.id === 'METH') {
+      order = ['SL', 'SYD', 'DB', 'DBX'];
+      var k = order.indexOf(s.depr.method);
+      s.depr.method = order[(k + 1) % order.length];
+      if (s.depr.method !== 'DB' && s.depr.method !== 'DBX' && s.depr.method !== 'DBF' && s.wsIndex > 0) {
+        /* field list may shrink; keep index valid */
+      }
+      s.wsIndex = Math.min(s.wsIndex, s.wsFields().length - 1);
+    } else if (s.ws === 'STAT' && f.id === 'METH') {
+      order = ['LIN', 'Ln', 'EXP', 'PWR', '1-V'];
+      var k2 = order.indexOf(s.statMethod);
+      s.statMethod = order[(k2 + 1) % order.length];
+      s.wsIndex = Math.min(s.wsIndex, s.wsFields().length - 1);
+    } else if (s.ws === 'FORMAT') {
+      if (f.id === 'ANG') s.angle = s.angle === 'DEG' ? 'RAD' : 'DEG';
+      else if (f.id === 'DFT') s.dateFmt = s.dateFmt === 'US' ? 'EUR' : 'US';
+      else if (f.id === 'SEP') s.sepFmt = s.sepFmt === 'US' ? 'EUR' : 'US';
+      else if (f.id === 'CLR') s.calcMode = s.calcMode === 'CHN' ? 'AOS' : 'CHN';
+    }
+    s.displayValue = s.wsValue(s.wsInfo().field);
+    if (typeof s.displayValue === 'string') { /* setting text */ }
+  };
+
+  Calculator.prototype.clearWork = function () {
+    var s = this;
+    switch (s.ws) {
+      case 'CF': s.cf0 = 0; s.flows = []; s.wsIndex = 0; break;
+      case 'NPV': s.npvI = 0; s.npvVal = 0; break;
+      case 'IRR': s.irrVal = 0; break;
+      case 'AMORT': s.amort = { p1: 1, p2: 1 }; break;
+      case 'BOND': s.bond = { sdt: { y: 1990, m: 12, d: 31 }, cpn: 0, rdt: { y: 1990, m: 12, d: 31 }, rv: 100, dayCount: 'ACT', freq: 2, yld: 0, pri: 0 }; break;
+      case 'DEPR': {
+        var meth = s.depr.method;
+        s.depr = { method: meth, db: 200, lif: 1, m01: 1, dt1: { y: 1990, m: 12, d: 31 }, cst: 0, sal: 0, yr: 1 };
+        break;
+      }
+      case 'DATA': s.data = []; s.wsIndex = 0; break;
+      case 'STAT': s.statMethod = 'LIN'; s.data = []; s.statInputs = {}; s.wsIndex = 0; break;
+      case 'DATE': s.date = { dt1: { y: 1990, m: 12, d: 31 }, dt2: { y: 1990, m: 12, d: 31 }, dayCount: 'ACT' }; break;
+      case 'ICONV': s.iconv = { nom: 0, eff: 0, cy: 1 }; break;
+      case 'PCT': s.pct = { old: 0, nw: 0, ch: 0, pd: 0 }; break;
+      case 'PROFIT': s.profit = { cst: 0, sel: 0, mar: 0 }; break;
+      case 'BRKEVN': s.brk = { fc: 0, vc: 0, p: 0, pft: 0, q: 0 }; break;
+      case 'MEM': s.mem = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; break;
+      case 'PY': s.PY = 1; s.CY = 1; break;
+      default: break;
+    }
+    if (s.ws) {
+      var f = s.wsFields()[0];
+      s.displayValue = f ? s.wsValue(f) : 0;
+    }
+  };
+
+  /* ---------- trigonometry ---------- */
+  function toRad(x, mode) { return mode === 'DEG' ? x * Math.PI / 180 : x; }
+  function fromRad(x, mode) { return mode === 'DEG' ? x * 180 / Math.PI : x; }
+  function trig(kind, x, angle, inv, hyp) {
+    if (hyp) {
+      if (kind === 'sin') return Math.sinh(x);
+      if (kind === 'cos') return Math.cosh(x);
+      return Math.tanh(x);
+    }
+    var r = toRad(x, angle);
+    if (!inv) {
+      if (kind === 'sin') return Math.sin(r);
+      if (kind === 'cos') return Math.cos(r);
+      return Math.tan(r);
+    }
+    if (kind === 'sin') return fromRad(Math.asin(x), angle);
+    if (kind === 'cos') return fromRad(Math.acos(x), angle);
+    return fromRad(Math.atan(x), angle);
+  }
+
+  /* ---------- second functions ---------- */
+  Calculator.prototype.secondFunction = function (sec, id) {
+    var s = this;
+    switch (sec) {
+      case 'QUIT': s.ws = null; s.wsIndex = 0; break;
+      case 'SET': if (s.ws) s.cycleSetting(); break;
+      case 'DEL': {
+        if (s.ws === 'CF' && s.wsInfo().field.idx !== undefined && s.wsInfo().field.id !== 'CFo') {
+          s.flows.splice(s.wsInfo().field.idx, 1);
+          s.wsIndex = Math.min(s.wsIndex, s.wsFields().length - 1);
+          var f = s.wsFields()[s.wsIndex]; if (f) s.displayValue = s.wsValue(f);
+        } else if (s.ws === 'DATA' && s.wsInfo().field.idx !== undefined) {
+          s.data.splice(s.wsInfo().field.idx, 1);
+          s.wsIndex = Math.min(s.wsIndex, s.wsFields().length - 1);
+          var f2 = s.wsFields()[s.wsIndex]; if (f2) s.displayValue = s.wsValue(f2);
+        }
+        break;
+      }
+      case 'INS': {
+        if (s.ws === 'CF') {
+          var idx = s.wsInfo().field.idx === undefined ? 0 : s.wsInfo().field.idx;
+          s.flows.splice(idx, 0, { c: 0, f: 1 });
+          var f3 = s.wsFields()[s.wsIndex]; if (f3) s.displayValue = s.wsValue(f3);
+        } else if (s.ws === 'DATA') {
+          var idx2 = s.wsInfo().field.idx === undefined ? 0 : s.wsInfo().field.idx;
+          s.data.splice(idx2, 0, { x: 0, y: 1 });
+          var f4 = s.wsFields()[s.wsIndex]; if (f4) s.displayValue = s.wsValue(f4);
+        }
+        break;
+      }
+      case 'XPY': {
+        var v = s.currentValue() * s.PY;
+        s.entryActive = false; s.entry = '';
+        s.displayValue = v;
+        s.justComputed = true;
+        break;
+      }
+      case 'PY': s.openWS('PY'); break;
+      case 'AMORT': s.openWS('AMORT'); break;
+      case 'BGN': s.bgn = !s.bgn; s.entryActive = false; s.entry = ''; break;
+      case 'CLRT': s.N = 0; s.IY = 0; s.PV = 0; s.PMT = 0; s.FV = 0; s.entryActive = false; s.entry = ''; s.displayValue = 0; s.ws = null; break;
+      case 'K': s.kOn = !s.kOn; break;
+      case 'RAND': s.entryActive = false; s.entry = ''; s.displayValue = Math.random(); s.justComputed = true; break;
+      case 'HYP': s.hyp = !s.hyp; break;
+      case 'SIN': s.unary(function (x) { return trig('sin', x, s.angle, s.inv, s.hyp); }); s.inv = false; s.hyp = false; break;
+      case 'COS': s.unary(function (x) { return trig('cos', x, s.angle, s.inv, s.hyp); }); s.inv = false; s.hyp = false; break;
+      case 'TAN': s.unary(function (x) { return trig('tan', x, s.angle, s.inv, s.hyp); }); s.inv = false; s.hyp = false; break;
+      case 'XFACT': s.unary(function (x) { return E.fact(x); }); break;
+      case 'EX': s.unary(function (x) { return Math.exp(x); }); break;
+      case 'DATA': s.openWS('DATA'); break;
+      case 'STAT': s.openWS('STAT'); break;
+      case 'BOND': s.openWS('BOND'); break;
+      case 'NPR': s.comb = { type: 'nPr', a: s.currentValue() }; s.entryActive = false; s.entry = ''; break;
+      case 'NCR': s.comb = { type: 'nCr', a: s.currentValue() }; s.entryActive = false; s.entry = ''; break;
+      case 'ROUND': s.unary(function (x) { return E.roundTo(x, s.dec); }); break;
+      case 'DEPR': s.openWS('DEPR'); break;
+      case 'DELTA': s.openWS('PCT'); break;
+      case 'BRKEVN': s.openWS('BRKEVN'); break;
+      case 'DATE': s.openWS('DATE'); break;
+      case 'ICONV': s.openWS('ICONV'); break;
+      case 'PROFIT': s.openWS('PROFIT'); break;
+      case 'ANS': s.entryActive = false; s.entry = ''; s.displayValue = s.lastAnswer; s.justComputed = true; break;
+      case 'CLRW': s.clearWork(); break;
+      case 'MEM': s.openWS('MEM'); break;
+      case 'FORMAT': s.openWS('FORMAT'); break;
+      case 'RESET': s.resetPending = true; s.displayValue = 0; break;
+      default: break;
+    }
+  };
+
+  /* ---------- main key handler ---------- */
+  Calculator.prototype.handle = function (id) {
+    var s = this;
+    if (id === 'ON') {
+      s.off = !s.off;
+      s.entryActive = false; s.entry = '';
+      if (!s.off) s.displayValue = s.ws ? s.wsValue(s.wsInfo().field) : 0;
+      return;
+    }
+    if (id === '2ND') { s.second = !s.second; return; }
+    if (s.second) {
+      s.second = false;
+      var sec = SECOND[id];
+      if (sec) { s.secondFunction(sec, id); return; }
+    }
+    if (s.resetPending) {
+      if (id === 'ENTER') { var keepLang = true; s.reset(keepLang); s.resetPending = false; return; }
+      s.resetPending = false;
+      return;
+    }
+    if (s.storePending || s.recallPending) {
+      var pend = s.storePending ? 'sto' : 'rcl';
+      if (id === 'PLUS' || id === 'MINUS' || id === 'MUL' || id === 'DIV' || id === 'POW') {
+        if (pend === 'sto') { s.storeOp = { PLUS: '+', MINUS: '-', MUL: '*', DIV: '/', POW: '^' }[id]; return; }
+      }
+      if (DIGITS[id] !== undefined) {
+        var mi = Number(DIGITS[id]);
+        s.storePending = false; s.recallPending = false;
+        if (pend === 'sto') {
+          if (s.storeOp) {
+            s.mem[mi] = apply(s.storeOp, s.mem[mi], s.currentValue());
+            s.storeOp = null;
+          } else {
+            s.mem[mi] = s.currentValue();
+          }
+          s.entryActive = false; s.entry = '';
+          s.displayValue = s.mem[mi];
+        } else {
+          s.entryActive = false; s.entry = '';
+          s.displayValue = s.mem[mi];
+          s.justComputed = true;
+        }
+        return;
+      }
+      if (id === 'N' || id === 'IY' || id === 'PV' || id === 'PMT' || id === 'FV') {
+        s.storePending = false; s.recallPending = false;
+        var map = { N: 'N', IY: 'IY', PV: 'PV', PMT: 'PMT', FV: 'FV' };
+        if (pend === 'sto') s[map[id]] = s.currentValue();
+        else { s.displayValue = s[map[id]]; s.justComputed = true; }
+        s.entryActive = false; s.entry = '';
+        return;
+      }
+      s.storePending = false; s.recallPending = false; s.storeOp = null;
+    }
+    if (DIGITS[id] !== undefined) { s.typeDigit(DIGITS[id]); return; }
+    if (id === 'DOT') { s.typeDot(); return; }
+    if (id === 'SIGN') { s.typeSign(); return; }
+    if (id === 'RIGHT') { s.backspace(); return; }
+    if (id === 'INV') { s.inv = !s.inv; return; }
+    if (id === 'CEC') {
+      if (s.error) { s.error = null; s.entryActive = false; s.entry = ''; s.displayValue = 0; return; }
+      if (s.entryActive) { s.entryActive = false; s.entry = ''; return; }
+      s.displayValue = 0; s.acc = 0; s.op = null; s.valStack = []; s.opStack = [];
+      return;
+    }
+    if (id === 'STO') { s.storePending = true; s.storeOp = null; return; }
+    if (id === 'RCL') { s.recallPending = true; return; }
+    if (id === 'PLUS' || id === 'MINUS' || id === 'MUL' || id === 'DIV' || id === 'POW') {
+      if (s.ws) s.ws = null;
+      s.operator({ PLUS: '+', MINUS: '-', MUL: '*', DIV: '/', POW: '^' }[id]);
+      return;
+    }
+    if (id === 'PCT') { s.percent(); return; }
+    if (id === 'SQRT') { s.unary(function (x) { if (x < 0) throw new E.BAError(2); return Math.sqrt(x); }); return; }
+    if (id === 'SQR') { s.unary(function (x) { return x * x; }); return; }
+    if (id === 'RECIP') { s.unary(function (x) { if (x === 0) throw new E.BAError(1); return 1 / x; }); return; }
+    if (id === 'LN') {
+      s.unary(function (x) {
+        if (s.inv) { s.inv = false; return Math.exp(x); }
+        if (x <= 0) throw new E.BAError(2);
+        return Math.log(x);
+      });
+      s.inv = false;
+      return;
+    }
+    if (id === 'LP') {
+      if (s.calcMode === 'AOS') {
+        s.parenStack.push({ acc: s.acc, op: s.op, vals: s.valStack.slice(), ops: s.opStack.slice() });
+        s.valStack = []; s.opStack = [];
+      } else {
+        s.parenStack.push({ acc: s.acc, op: s.op });
+        s.acc = 0; s.op = null;
+      }
+      s.entryActive = false; s.entry = '';
+      return;
+    }
+    if (id === 'RP') {
+      var ctx = s.parenStack.pop();
+      if (!ctx) return;
+      var v = s.commitEntry();
+      if (s.calcMode === 'AOS') {
+        s.valStack.push(v);
+        while (s.opStack.length) {
+          var o = s.opStack.pop(), b = s.valStack.pop(), a = s.valStack.pop();
+          s.valStack.push(apply(o, a, b));
+        }
+        var sub = s.valStack.pop();
+        s.valStack = ctx.vals; s.opStack = ctx.ops;
+        s.valStack.push(sub);
+        s.displayValue = sub;
+      } else {
+        var sub2 = s.op ? apply(s.op, s.acc, v) : v;
+        s.acc = ctx.acc; s.op = ctx.op;
+        s.entry = String(sub2); s.entryActive = true;
+        s.displayValue = sub2;
+      }
+      return;
+    }
+    if (id === 'EQ') {
+      if (s.comb) {
+        var cv = s.currentValue();
+        var res = s.comb.type === 'nCr' ? E.nCr(s.comb.a, cv) : E.nPr(s.comb.a, cv);
+        s.comb = null;
+        s.entryActive = false; s.entry = '';
+        s.displayValue = res; s.lastAnswer = res; s.justComputed = true;
+        return;
+      }
+      s.equals();
+      return;
+    }
+    if (id === 'CPT') {
+      if (s.ws) { s.computeField(); return; }
+      s.computePending = true;
+      return;
+    }
+    if (id === 'ENTER') {
+      if (s.ws) {
+        var info = s.wsInfo();
+        if (info.type === 'enter' || info.type === 'mixed' || info.type === 'date') {
+          s.setField();
+          s.entryActive = false; s.entry = '';
+          s.displayValue = s.wsValue(s.wsInfo().field);
+          s.justEntered = true;
+        }
+        return;
+      }
+      return;
+    }
+    if (id === 'UP' || id === 'DOWN') {
+      if (s.ws) {
+        var list = s.wsFields();
+        var ni = s.wsIndex + (id === 'DOWN' ? 1 : -1);
+        if (id === 'DOWN' && s.wsIndex >= list.length - 1) {
+          if (s.ws === 'CF' && s.flows.length < 24 && s.flows.length && s.flows[s.flows.length - 1].used) { s.flows.push({ c: 0, f: 1 }); list = s.wsFields(); }
+          else if (s.ws === 'DATA' && s.data.length < 50 && s.data.length && s.data[s.data.length - 1].used) { s.data.push({ x: 0, y: 1 }); list = s.wsFields(); }
+        }
+        var wraps = (s.ws !== 'CF' && s.ws !== 'DATA');
+        if (ni < 0) ni = wraps ? list.length - 1 : 0;
+        if (ni > list.length - 1) ni = wraps ? 0 : list.length - 1;
+        s.wsIndex = ni;
+        s.entryActive = false; s.entry = '';
+        s.displayValue = s.wsValue(list[ni]);
+        s.justComputed = (list[ni].type === 'auto' || list[ni].type === 'compute');
+        return;
+      }
+      return;
+    }
+    if (id === 'CF') { s.openWS('CF'); return; }
+    if (id === 'NPV') { s.openWS('NPV'); return; }
+    if (id === 'IRR') { s.openWS('IRR'); return; }
+    if (id === 'N' || id === 'IY' || id === 'PV' || id === 'PMT' || id === 'FV') {
+      var key = id;
+      if (s.computePending) {
+        s.computePending = false;
+        s.computeTVM(key);
+        return;
+      }
+      var val = s.currentValue();
+      s[key] = val;
+      s.entryActive = false; s.entry = '';
+      s.displayValue = s[key];
+      s.justEntered = true;
+      if (s.ws) s.ws = null;
+      return;
+    }
+  };
+
+  Calculator.prototype.computeTVM = function (key) {
+    var s = this;
+    var i = E.periodicRate(s.IY, s.PY, s.CY);
+    var v;
+    if (key === 'FV') v = E.tvmFV(s.N, i, s.PV, s.PMT, s.bgn);
+    else if (key === 'PV') v = E.tvmPV(s.N, i, s.PMT, s.FV, s.bgn);
+    else if (key === 'PMT') v = E.tvmPMT(s.N, i, s.PV, s.FV, s.bgn);
+    else if (key === 'N') v = E.tvmN(i, s.PV, s.PMT, s.FV, s.bgn);
+    else if (key === 'IY') v = E.tvmIY(s.N, s.PV, s.PMT, s.FV, s.bgn, s.PY, s.CY);
+    s[key] = v;
+    s.entryActive = false; s.entry = '';
+    s.displayValue = v;
+    s.justComputed = true;
+    s.lastAnswer = v;
+    s.lastOp = { type: 'TVM', key: key };
+    s.ws = null;
+  };
+
+  Calculator.prototype.press = function (id) {
+    var s = this;
+    s.justEntered = false; s.justComputed = false;
+    var hadError = s.error;
+    s.error = null;
+    if (s.off && id !== 'ON') return;
+    try {
+      s.handle(id);
+    } catch (e) {
+      s.error = e && e.code ? e.code : 1;
+      s.entryActive = false; s.entry = '';
+      s.valStack = []; s.opStack = []; s.parenStack = [];
+      s.acc = 0; s.op = null;
+    }
+  };
+
+  Calculator.prototype.pressSeq = function (seq) {
+    var s = this;
+    seq.forEach(function (k) { s.press(k); });
+    return s.display();
+  };
+
+  return { Calculator: Calculator, KEYLIST: KEYLIST, SECOND: SECOND, DIGITS: DIGITS };
+});
+
+/* i18n.js */
+/* Interface strings, worksheet and variable names in English and Arabic (Fusha). */
+(function (root) {
+  var I18N = {
+    en: {
+      dir: 'ltr',
+      title: 'BA II Plus',
+      subtitle: 'Financial calculator',
+      menu: 'Menu',
+      guide: 'Key guide',
+      practice: 'Practice',
+      settings: 'Settings',
+      close: 'Close',
+      search: 'Search keys and functions',
+      allKeys: 'All keys',
+      secondFn: '2ND function',
+      pressTip: 'Press and hold a key for its tip',
+      langName: 'English',
+      otherLang: 'العربية',
+      settingsTitle: 'Settings',
+      language: 'Language',
+      langGuide: 'Guide language',
+      langPractice: 'Practice language',
+      cfaQuick: 'CFA exam setup (DEC 4 · P/Y 1 · AOS · END)',
+      cfaHint: 'One tap: 4 decimals, one payment a year, algebraic order, payments at the end.',
+      decimals: 'Decimal places',
+      angle: 'Angle unit',
+      dateFormat: 'Date format',
+      separators: 'Number separators',
+      calcMethod: 'Calculation method',
+      theme: 'Theme',
+      dark: 'Night',
+      light: 'Day',
+      themeDevice: 'Device replica',
+      themeColor: 'Colour',
+      glossLabel: 'Arabic names under keys',
+      resetAll: 'Reset calculator',
+      resetHint: 'Clears every worksheet, memory and setting.',
+      about: 'About',
+      aboutText: 'A working replica of the Texas Instruments BA II Plus. Behaviour follows the TI BA II Plus guidebook.',
+      practiceTitle: 'Practice',
+      practiceHint: 'Answer with a number. Rounding to two decimals is accepted.',
+      answerPh: 'Your answer',
+      check: 'Check',
+      showSolution: 'Worked solution',
+      hideSolution: 'Hide solution',
+      correct: 'Correct.',
+      wrong: 'Not yet. Check the sign and the period count.',
+      catAll: 'All',
+      catTVM: 'Time value of money',
+      catCF: 'NPV and IRR',
+      catAMORT: 'Amortization',
+      catBOND: 'Bonds',
+      catDEPR: 'Depreciation',
+      catSTAT: 'Statistics',
+      catOther: 'Other',
+      done: 'solved',
+      guided: 'Guided practice',
+      guidedHint: 'Pick a task, then press the key outlined in red. The display follows along.',
+      target: 'Target answer',
+      start: 'Start',
+      stop: 'Stop',
+      step: 'Step',
+      pressKey: 'Press',
+      needKey: 'Press',
+      explain: 'Explain',
+      manual: 'TI guidebook',
+      manualNote: 'The official TI BA II Plus guidebook from TI Education (education.ti.com), stored with this app so it opens offline. It stays the property of Texas Instruments and is kept here for Karim personal study only.',
+      manualTopics: 'Jump to',
+      manualOpen: 'Open full screen',
+      explainTitle: 'How this was calculated',
+      explainEmpty: 'Run a calculation first: the explanation follows whatever is on the screen.',
+      stReady: 'ready',
+      stDone: 'calculated',
+      stMissing: 'a value is missing',
+      secInputs: 'Inputs',
+      secFormula: 'Formula',
+      secSteps: 'Step by step',
+      secResult: 'Result',
+      wsNames: {
+        PY: 'Payments per year', AMORT: 'Amortization', CF: 'Cash flow', NPV: 'Net present value',
+        IRR: 'Internal rate of return', BOND: 'Bond', DEPR: 'Depreciation', DATA: 'Data',
+        STAT: 'Statistics', DATE: 'Date', ICONV: 'Interest conversion', PCT: 'Percent change',
+        PROFIT: 'Profit margin', BRKEVN: 'Breakeven', MEM: 'Memory', FORMAT: 'Format'
+      },
+      fields: {
+        'N': 'Number of periods', 'I/Y': 'Interest rate per year', 'PV': 'Present value', 'PMT': 'Payment', 'FV': 'Future value',
+        'P/Y': 'Payments per year', 'C/Y': 'Compounding periods per year',
+        'P1': 'First payment', 'P2': 'Last payment', 'BAL': 'Balance', 'PRN': 'Principal', 'INT': 'Interest',
+        'CFo': 'Initial cash flow', 'I': 'Discount rate', 'NPV': 'Net present value', 'IRR': 'Internal rate of return',
+        'SDT': 'Settlement date', 'CPN': 'Coupon rate', 'RDT': 'Redemption date', 'RV': 'Redemption value',
+        'DCT': 'Day-count method', 'FRQ': 'Coupons per year', 'YLD': 'Yield', 'PRI': 'Price', 'AI': 'Accrued interest',
+        'METH': 'Method', 'DB': 'Declining balance percent', 'LIF': 'Life of the asset', 'M01': 'Starting month',
+        'DT1': 'Starting date', 'CST': 'Cost', 'SAL': 'Salvage value', 'YR': 'Year to compute',
+        'DEP': 'Depreciation', 'RBV': 'Remaining book value', 'RDV': 'Remaining depreciable value',
+        'n': 'Number of observations', 'XBAR': 'Mean of X', 'SX': 'Sample standard deviation of X',
+        'SIGX': 'Population standard deviation of X', 'YBAR': 'Mean of Y', 'SY': 'Sample standard deviation of Y',
+        'SIGY': 'Population standard deviation of Y', 'A': 'Intercept', 'B': 'Slope', 'R': 'Correlation',
+        'XP': 'Predicted X', 'YP': 'Predicted Y', 'SUMX': 'Sum of X', 'SUMX2': 'Sum of X squared',
+        'SUMY': 'Sum of Y', 'SUMY2': 'Sum of Y squared', 'SUMXY': 'Sum of XY',
+        'DT2': 'Second date', 'DBD': 'Days between dates',
+        'NOM': 'Nominal rate', 'EFF': 'Effective rate',
+        'OLD': 'Old value or cost', 'NEW': 'New value or selling price', '%CH': 'Percent change', '#PD': 'Number of periods',
+        'SEL': 'Selling price', 'MAR': 'Margin', 'FC': 'Fixed cost', 'VC': 'Variable cost', 'P': 'Price per unit',
+        'PFT': 'Profit', 'Q': 'Quantity',
+        'DEC': 'Decimal places', 'ANG': 'Angle unit', 'DFT': 'Date format', 'SEP': 'Separators', 'CLR': 'Calculation method'
+      }
+    },
+    ar: {
+      dir: 'rtl',
+      title: 'BA II Plus',
+      subtitle: 'الحاسبة المالية',
+      menu: 'القائمة',
+      guide: 'دليل المفاتيح',
+      practice: 'التدريب',
+      settings: 'الإعدادات',
+      close: 'إغلاق',
+      search: 'ابحث في المفاتيح والوظائف',
+      allKeys: 'كل المفاتيح',
+      secondFn: 'وظيفة 2ND',
+      pressTip: 'اضغط مع الاستمرار على أي مفتاح لعرض تلميحه',
+      langName: 'العربية',
+      otherLang: 'English',
+      settingsTitle: 'الإعدادات',
+      language: 'اللغة',
+      langGuide: 'لغة الدليل',
+      langPractice: 'لغة التدريب',
+      cfaQuick: 'ضبط امتحان CFA (DEC 4 · P/Y 1 · AOS · END)',
+      cfaHint: 'ضغطة واحدة: ٤ منازل عشرية، دفعة واحدة في السنة، ترتيب جبري، والدفع في نهاية الفترة.',
+      decimals: 'عدد المنازل العشرية',
+      angle: 'وحدة الزاوية',
+      dateFormat: 'تنسيق التاريخ',
+      separators: 'فواصل الأرقام',
+      calcMethod: 'طريقة الحساب',
+      theme: 'المظهر',
+      dark: 'ليلي',
+      light: 'نهاري',
+      themeDevice: 'نسخة الجهاز',
+      themeColor: 'ملوّن',
+      glossLabel: 'أسماء عربية تحت المفاتيح',
+      resetAll: 'إعادة ضبط الحاسبة',
+      resetHint: 'يمسح كل الجداول والذاكرة والإعدادات.',
+      about: 'عن الحاسبة',
+      aboutText: 'نسخة عاملة من حاسبة Texas Instruments BA II Plus، وسلوكها يتبع دليل الاستخدام الرسمي.',
+      practiceTitle: 'التدريب',
+      practiceHint: 'اكتب الإجابة كرقم، ويُقبل التقريب إلى منزلتين عشريتين.',
+      answerPh: 'إجابتك',
+      check: 'تحقق',
+      showSolution: 'الحل الكامل',
+      hideSolution: 'إخفاء الحل',
+      correct: 'إجابة صحيحة.',
+      wrong: 'ليست صحيحة بعد. راجع الإشارة وعدد الفترات.',
+      catAll: 'الكل',
+      catTVM: 'القيمة الزمنية للنقود',
+      catCF: 'صافي القيمة الحالية ومعدل العائد',
+      catAMORT: 'جدول الاستهلاك',
+      catBOND: 'السندات',
+      catDEPR: 'الإهلاك',
+      catSTAT: 'الإحصاء',
+      catOther: 'أخرى',
+      done: 'تم الحل',
+      guided: 'تدريب موجّه',
+      guidedHint: 'اختر مسألة، ثم اضغط المفتاح المحاط بالأحمر. الشاشة تسير معك خطوة بخطوة.',
+      target: 'الإجابة المستهدفة',
+      start: 'ابدأ',
+      stop: 'إيقاف',
+      step: 'الخطوة',
+      pressKey: 'اضغط',
+      needKey: 'اضغط',
+      explain: 'اشرح',
+      manual: 'الدليل الأصلي',
+      manualNote: 'دليل TI BA II Plus الرسمي من TI Education (education.ti.com)، محفوظ مع التطبيق ليعمل دون إنترنت. حقوقه تبقى لشركة Texas Instruments، وهو هنا للدراسة الشخصية لكريم فقط.',
+      manualTopics: 'انتقل إلى',
+      manualOpen: 'فتح بالحجم الكامل',
+      explainTitle: 'كيف تم الحساب',
+      explainEmpty: 'نفّذ عملية حسابية أولاً، والشرح يتبع ما على الشاشة.',
+      stReady: 'بتحسب',
+      stDone: 'خلصت',
+      stMissing: 'فيه قيمة ناقصة',
+      secInputs: 'المدخلات',
+      secFormula: 'الصيغة',
+      secSteps: 'خطوة بخطوة',
+      secResult: 'الناتج',
+      wsNames: {
+        PY: 'عدد الدفعات في السنة', AMORT: 'جدول الاستهلاك', CF: 'التدفقات النقدية', NPV: 'صافي القيمة الحالية',
+        IRR: 'معدل العائد الداخلي', BOND: 'السند', DEPR: 'الإهلاك', DATA: 'البيانات',
+        STAT: 'الإحصاء', DATE: 'التاريخ', ICONV: 'تحويل سعر الفائدة', PCT: 'التغير النسبي',
+        PROFIT: 'هامش الربح', BRKEVN: 'نقطة التعادل', MEM: 'الذاكرة', FORMAT: 'التنسيق'
+      },
+      fields: {
+        'N': 'عدد الفترات', 'I/Y': 'سعر الفائدة السنوي', 'PV': 'القيمة الحالية', 'PMT': 'الدفعة', 'FV': 'القيمة المستقبلية',
+        'P/Y': 'عدد الدفعات في السنة', 'C/Y': 'عدد مرات التركيب في السنة',
+        'P1': 'أول دفعة', 'P2': 'آخر دفعة', 'BAL': 'الرصيد المتبقي', 'PRN': 'أصل الدين', 'INT': 'الفائدة',
+        'CFo': 'التدفق النقدي الابتدائي', 'I': 'معدل الخصم', 'NPV': 'صافي القيمة الحالية', 'IRR': 'معدل العائد الداخلي',
+        'SDT': 'تاريخ التسوية', 'CPN': 'معدل القسيمة', 'RDT': 'تاريخ الاستحقاق', 'RV': 'قيمة الاسترداد',
+        'DCT': 'أساس حساب الأيام', 'FRQ': 'عدد القسائم في السنة', 'YLD': 'العائد حتى الاستحقاق', 'PRI': 'السعر', 'AI': 'الفائدة المستحقة',
+        'METH': 'طريقة الإهلاك', 'DB': 'نسبة الإهلاك المتناقص', 'LIF': 'العمر الإنتاجي', 'M01': 'شهر بدء الاستخدام',
+        'DT1': 'تاريخ بدء الاستخدام', 'CST': 'التكلفة', 'SAL': 'القيمة التخريدية', 'YR': 'السنة المطلوبة',
+        'DEP': 'قيمة الإهلاك', 'RBV': 'القيمة الدفترية المتبقية', 'RDV': 'القيمة القابلة للإهلاك المتبقية',
+        'n': 'عدد المشاهدات', 'XBAR': 'متوسط X', 'SX': 'الانحراف المعياري للعينة X',
+        'SIGX': 'الانحراف المعياري للمجتمع X', 'YBAR': 'متوسط Y', 'SY': 'الانحراف المعياري للعينة Y',
+        'SIGY': 'الانحراف المعياري للمجتمع Y', 'A': 'الحد الثابت', 'B': 'الميل', 'R': 'معامل الارتباط',
+        'XP': 'قيمة X المتوقعة', 'YP': 'قيمة Y المتوقعة', 'SUMX': 'مجموع X', 'SUMX2': 'مجموع مربعات X',
+        'SUMY': 'مجموع Y', 'SUMY2': 'مجموع مربعات Y', 'SUMXY': 'مجموع XY',
+        'DT2': 'التاريخ الثاني', 'DBD': 'عدد الأيام بين التاريخين',
+        'NOM': 'السعر الاسمي', 'EFF': 'السعر الفعلي',
+        'OLD': 'القيمة القديمة أو التكلفة', 'NEW': 'القيمة الجديدة أو سعر البيع', '%CH': 'التغير النسبي', '#PD': 'عدد الفترات',
+        'SEL': 'سعر البيع', 'MAR': 'هامش الربح', 'FC': 'التكلفة الثابتة', 'VC': 'التكلفة المتغيرة للوحدة', 'P': 'سعر الوحدة',
+        'PFT': 'الربح', 'Q': 'الكمية',
+        'DEC': 'عدد المنازل العشرية', 'ANG': 'وحدة الزاوية', 'DFT': 'تنسيق التاريخ', 'SEP': 'فواصل الأرقام', 'CLR': 'طريقة الحساب'
+      }
+    },
+    fr: {
+      dir: 'ltr',
+      title: 'BA II Plus',
+      subtitle: 'Calculatrice financière',
+      menu: 'Menu',
+      guide: 'Guide des touches',
+      practice: 'Entraînement',
+      settings: 'Réglages',
+      close: 'Fermer',
+      search: 'Rechercher une touche ou une fonction',
+      allKeys: 'Toutes les touches',
+      secondFn: 'Fonction 2ND',
+      pressTip: 'Appuyez longuement sur une touche pour son aide',
+      langName: 'Français',
+      otherLang: 'العربية',
+      settingsTitle: 'Réglages',
+      language: 'Langue',
+      langGuide: 'Langue du guide',
+      langPractice: 'Langue de l entraînement',
+      cfaQuick: 'Réglage examen CFA (DEC 4 · P/Y 1 · AOS · END)',
+      cfaHint: 'Un appui : 4 décimales, un paiement par an, ordre algébrique, paiements en fin de période.',
+      decimals: 'Décimales',
+      angle: 'Unité d angle',
+      dateFormat: 'Format de date',
+      separators: 'Séparateurs',
+      calcMethod: 'Méthode de calcul',
+      theme: 'Thème',
+      dark: 'Nuit',
+      light: 'Jour',
+      themeDevice: 'Copie de l appareil',
+      themeColor: 'Couleurs',
+      glossLabel: 'Noms arabes sous les touches',
+      resetAll: 'Réinitialiser la calculatrice',
+      resetHint: 'Efface toutes les feuilles, la mémoire et les réglages.',
+      about: 'À propos',
+      aboutText: 'Une reproduction de la Texas Instruments BA II Plus. Le comportement suit le guide officiel TI.',
+      practiceTitle: 'Entraînement',
+      practiceHint: 'Répondez par un nombre. Un arrondi à deux décimales est accepté.',
+      answerPh: 'Votre réponse',
+      check: 'Vérifier',
+      showSolution: 'Solution détaillée',
+      hideSolution: 'Masquer la solution',
+      correct: 'Correct.',
+      wrong: 'Pas encore. Vérifiez le signe et le nombre de périodes.',
+      catAll: 'Tout',
+      catTVM: 'Valeur temps',
+      catCF: 'VAN et TRI',
+      catAMORT: 'Amortissement',
+      catBOND: 'Obligations',
+      catDEPR: 'Dépréciation',
+      catSTAT: 'Statistiques',
+      catOther: 'Autres',
+      done: 'résolues',
+      guided: 'Entraînement guidé',
+      guidedHint: 'Choisissez une tâche, puis appuyez sur la touche encadrée en rouge.',
+      target: 'Résultat attendu',
+      start: 'Commencer',
+      stop: 'Arrêter',
+      step: 'Étape',
+      pressKey: 'Appuyez sur',
+      needKey: 'Appuyez sur',
+      explain: 'Expliquer',
+      explainTitle: 'Comment ce calcul a été fait',
+      explainEmpty: 'Faites d abord un calcul : l explication suit ce qui est affiché.',
+      stReady: 'en cours',
+      stDone: 'terminé',
+      stMissing: 'une valeur manque',
+      secInputs: 'Données',
+      secFormula: 'Formule',
+      secSteps: 'Pas à pas',
+      secResult: 'Résultat',
+      manual: 'Guide TI',
+      manualNote: 'Le guide officiel TI BA II Plus de TI Education (education.ti.com), stocké avec l application pour s ouvrir hors ligne. Il reste la propriété de Texas Instruments et sert ici à l étude personnelle de Karim.',
+      manualTopics: 'Aller à',
+      manualOpen: 'Ouvrir en plein écran',
+      wsNames: {
+        PY: 'Paiements par an', AMORT: 'Amortissement', CF: 'Flux de trésorerie', NPV: 'Valeur actuelle nette',
+        IRR: 'Taux de rentabilité interne', BOND: 'Obligation', DEPR: 'Dépréciation', DATA: 'Données',
+        STAT: 'Statistiques', DATE: 'Date', ICONV: 'Conversion de taux', PCT: 'Variation en pourcentage',
+        PROFIT: 'Marge', BRKEVN: 'Seuil de rentabilité', MEM: 'Mémoire', FORMAT: 'Format'
+      },
+      fields: {
+        'N': 'Nombre de périodes', 'I/Y': 'Taux annuel', 'PV': 'Valeur actuelle', 'PMT': 'Paiement', 'FV': 'Valeur future',
+        'P/Y': 'Paiements par an', 'C/Y': 'Capitalisations par an',
+        'P1': 'Premier paiement', 'P2': 'Dernier paiement', 'BAL': 'Solde', 'PRN': 'Capital', 'INT': 'Intérêts',
+        'CFo': 'Flux initial', 'I': 'Taux d actualisation', 'NPV': 'Valeur actuelle nette', 'IRR': 'Taux de rentabilité interne',
+        'SDT': 'Date de règlement', 'CPN': 'Coupon', 'RDT': 'Date de remboursement', 'RV': 'Valeur de remboursement',
+        'DCT': 'Base de jours', 'FRQ': 'Coupons par an', 'YLD': 'Rendement', 'PRI': 'Prix', 'AI': 'Coupon couru',
+        'METH': 'Méthode', 'DB': 'Pourcentage dégressif', 'LIF': 'Durée de vie', 'M01': 'Mois de mise en service',
+        'DT1': 'Date de départ', 'CST': 'Coût', 'SAL': 'Valeur résiduelle', 'YR': 'Année à calculer',
+        'DEP': 'Dépréciation', 'RBV': 'Valeur nette comptable', 'RDV': 'Valeur restant à amortir',
+        'n': 'Nombre d observations', 'XBAR': 'Moyenne de X', 'SX': 'Écart-type de l échantillon X',
+        'SIGX': 'Écart-type de la population X', 'YBAR': 'Moyenne de Y', 'SY': 'Écart-type de l échantillon Y',
+        'SIGY': 'Écart-type de la population Y', 'A': 'Ordonnée à l origine', 'B': 'Pente', 'R': 'Corrélation',
+        'XP': 'X estimé', 'YP': 'Y estimé', 'SUMX': 'Somme de X', 'SUMX2': 'Somme des X au carré',
+        'SUMY': 'Somme de Y', 'SUMY2': 'Somme des Y au carré', 'SUMXY': 'Somme des XY',
+        'DT2': 'Deuxième date', 'DBD': 'Jours entre les dates',
+        'NOM': 'Taux nominal', 'EFF': 'Taux effectif',
+        'OLD': 'Ancienne valeur ou coût', 'NEW': 'Nouvelle valeur ou prix', '%CH': 'Variation en pourcentage', '#PD': 'Nombre de périodes',
+        'SEL': 'Prix de vente', 'MAR': 'Marge', 'FC': 'Coût fixe', 'VC': 'Coût variable unitaire', 'P': 'Prix unitaire',
+        'PFT': 'Profit', 'Q': 'Quantité',
+        'DEC': 'Décimales', 'ANG': 'Unité d angle', 'DFT': 'Format de date', 'SEP': 'Séparateurs', 'CLR': 'Méthode de calcul'
+      }
+    }
+  };
+  root.BA2I18N = I18N;
+})(typeof self !== 'undefined' ? self : this);
+
+/* guide.js */
+/* Per-key guide: what every key and every 2ND function does, per the TI BA II Plus guidebook. */
+(function (root) {
+  var K = {
+    CPT: {
+      en: { n: 'CPT (compute)', d: 'Works out the value of the variable shown.', x: 'In the TVM keys, press CPT and then the key you want solved (CPT PMT). Inside a worksheet, CPT computes the line on the display.' },
+      ar: { n: 'CPT (احسب)', d: 'يحسب قيمة المتغير المعروض.', x: 'في مفاتيح القيمة الزمنية، اضغط CPT ثم المفتاح المطلوب حلّه (CPT PMT). وداخل أي جدول يحسب CPT السطر المعروض.' },
+      sec: { label: 'QUIT', en: { n: 'QUIT', d: 'Leaves the worksheet and returns to the standard calculator.', x: 'Values you entered stay stored, so you can come back to the worksheet later.' }, ar: { n: 'QUIT (خروج)', d: 'يخرج من الجدول ويعود إلى الحاسبة العادية.', x: 'القيم التي أدخلتها تبقى محفوظة، ويمكنك الرجوع إلى الجدول لاحقاً.' } }
+    },
+    ENTER: {
+      en: { n: 'ENTER', d: 'Stores the number you typed into the line on the display.', x: 'Inside a worksheet, typing a number and pressing ENTER assigns it to that variable. In the standard calculator ENTER does nothing; use = there.' },
+      ar: { n: 'ENTER (إدخال)', d: 'يخزّن الرقم المكتوب في السطر المعروض.', x: 'داخل الجدول، اكتب الرقم ثم اضغط ENTER ليُسند إلى المتغير. وفي الحاسبة العادية لا يفعل ENTER شيئاً؛ استخدم = بدلاً منه.' },
+      sec: { label: 'SET', en: { n: 'SET', d: 'Switches a setting to its next choice.', x: 'Used for END/BGN, ACT/360, 2/Y or 1/Y, the depreciation method, the statistics method, and the format lines.' }, ar: { n: 'SET (تغيير الضبط)', d: 'ينقل الضبط إلى الخيار التالي.', x: 'يُستخدم في END/BGN، وACT/360، و2/Y أو 1/Y، وطريقة الإهلاك، وطريقة الإحصاء، وسطور التنسيق.' } }
+    },
+    UP: {
+      en: { n: 'Up arrow', d: 'Moves up one line in a worksheet.', x: 'Use it to go back to an earlier variable to check or change it.' },
+      ar: { n: 'السهم الأعلى', d: 'ينتقل إلى السطر الأعلى في الجدول.', x: 'استخدمه للرجوع إلى متغير سابق لمراجعته أو تعديله.' },
+      sec: { label: 'DEL', en: { n: 'DEL', d: 'Deletes the cash flow or data point on the display.', x: 'The items after it move up one place.' }, ar: { n: 'DEL (حذف)', d: 'يحذف التدفق النقدي أو نقطة البيانات المعروضة.', x: 'وتنتقل العناصر التالية مكاناً واحداً إلى الأعلى.' } }
+    },
+    DOWN: {
+      en: { n: 'Down arrow', d: 'Moves down one line in a worksheet.', x: 'On a computed line such as DEP or a statistic, moving onto it shows the result.' },
+      ar: { n: 'السهم الأسفل', d: 'ينتقل إلى السطر التالي في الجدول.', x: 'وعند المرور على سطر محسوب مثل DEP أو أحد مقاييس الإحصاء يظهر الناتج.' },
+      sec: { label: 'INS', en: { n: 'INS', d: 'Inserts a blank cash flow or data point at the line on the display.', x: 'The items after it move down one place.' }, ar: { n: 'INS (إدراج)', d: 'يُدرج تدفقاً نقدياً أو نقطة بيانات فارغة عند السطر المعروض.', x: 'وتنتقل العناصر التالية مكاناً واحداً إلى الأسفل.' } }
+    },
+    ON: {
+      en: { n: 'ON/OFF', d: 'Turns the calculator on and off.', x: 'Switching off clears the display and any unfinished calculation, but keeps memories, worksheet values and settings.' },
+      ar: { n: 'ON/OFF (تشغيل وإيقاف)', d: 'يشغّل الحاسبة ويوقفها.', x: 'الإيقاف يمسح الشاشة وأي عملية غير مكتملة، لكنه يحفظ الذاكرة وقيم الجداول والإعدادات.' }
+    },
+    '2ND': {
+      en: { n: '2nd', d: 'Makes the next key do the function printed above it.', x: 'The 2nd indicator appears until you press the next key. Press 2nd again to cancel it.' },
+      ar: { n: '2nd (الوظيفة الثانية)', d: 'يجعل المفتاح التالي ينفّذ الوظيفة المكتوبة فوقه.', x: 'يظهر مؤشر 2nd حتى تضغط المفتاح التالي، واضغط 2nd مرة أخرى لإلغائه.' }
+    },
+    CF: {
+      en: { n: 'CF (cash flow)', d: 'Opens the cash flow worksheet.', x: 'CFo is the cash flow today, then C01, C02 ... with a frequency F01, F02 ... up to 24 cash flows. Press 2ND CLR WORK when you open it.' },
+      ar: { n: 'CF (التدفقات النقدية)', d: 'يفتح جدول التدفقات النقدية.', x: 'CFo هو التدفق النقدي اليوم، ثم C01 وC02 ... ولكل تدفق تكرار F01 وF02 ... حتى 24 تدفقاً. اضغط 2ND CLR WORK عند فتحه.' }
+    },
+    NPV: {
+      en: { n: 'NPV', d: 'Opens the NPV worksheet for the cash flows in CF.', x: 'Enter the discount rate per period as I (10 for 10%), press ENTER, then DOWN and CPT.' },
+      ar: { n: 'NPV (صافي القيمة الحالية)', d: 'يفتح جدول صافي القيمة الحالية للتدفقات المسجلة في CF.', x: 'أدخل معدل الخصم للفترة في I (اكتب 10 يعني 10%)، ثم ENTER، ثم DOWN وCPT.' }
+    },
+    IRR: {
+      en: { n: 'IRR', d: 'Computes the internal rate of return of the cash flows in CF.', x: 'Press IRR then CPT. When the flows change sign more than once the calculator shows the solution closest to zero.' },
+      ar: { n: 'IRR (معدل العائد الداخلي)', d: 'يحسب معدل العائد الداخلي للتدفقات المسجلة في CF.', x: 'اضغط IRR ثم CPT. وإذا تغيّرت إشارة التدفقات أكثر من مرة تعرض الحاسبة الحل الأقرب إلى الصفر.' }
+    },
+    RIGHT: {
+      en: { n: 'Right arrow', d: 'Deletes the last digit you typed.', x: 'It works only while you are typing a number; it does not clear a computed result.' },
+      ar: { n: 'السهم الأيمن', d: 'يحذف آخر رقم كتبته.', x: 'يعمل أثناء كتابة الرقم فقط، ولا يمسح نتيجة محسوبة.' }
+    },
+    N: {
+      en: { n: 'N (number of periods)', d: 'Stores the number of periods.', x: 'N counts payments, not years: a 30-year monthly loan is 360. CPT then N solves for it.' },
+      ar: { n: 'N (عدد الفترات)', d: 'يخزّن عدد الفترات.', x: 'يعدّ N الدفعات لا السنوات: قرض 30 سنة بدفعات شهرية يساوي 360. وCPT ثم N يحلّ المجهول.' },
+      sec: { label: 'xP/Y', en: { n: 'xP/Y', d: 'Multiplies the number on the display by P/Y.', x: 'With P/Y set to 12, keying 30 and pressing 2ND xP/Y gives 360. Press N afterwards to store it.' }, ar: { n: 'xP/Y (مضاعف الدفعات)', d: 'يضرب الرقم المعروض في عدد الدفعات السنوية P/Y.', x: 'إذا كان P/Y يساوي 12، فكتابة 30 ثم 2ND xP/Y تعطي 360، ثم اضغط N لتخزينها.' } }
+    },
+    IY: {
+      en: { n: 'I/Y (interest rate)', d: 'Stores the annual interest rate as a percent.', x: 'The calculator converts it to a rate per period using P/Y and C/Y. CPT then I/Y solves for it.' },
+      ar: { n: 'I/Y (سعر الفائدة)', d: 'يخزّن سعر الفائدة السنوي كنسبة مئوية.', x: 'تحوّله الحاسبة إلى سعر للفترة باستخدام P/Y وC/Y. وCPT ثم I/Y يحلّ المجهول.' },
+      sec: { label: 'P/Y', en: { n: 'P/Y', d: 'Opens payments per year and compounding periods per year.', x: 'Entering P/Y also sets C/Y to the same value; press DOWN to change C/Y alone.' }, ar: { n: 'P/Y (الدفعات في السنة)', d: 'يفتح عدد الدفعات في السنة وعدد مرات التركيب في السنة.', x: 'إدخال P/Y يضبط C/Y على القيمة نفسها، واضغط DOWN لتغيير C/Y وحده.' } }
+    },
+    PV: {
+      en: { n: 'PV (present value)', d: 'Stores the value today.', x: 'Money received is positive and money paid out is negative. CPT then PV solves for it.' },
+      ar: { n: 'PV (القيمة الحالية)', d: 'يخزّن القيمة اليوم.', x: 'الأموال المحصّلة موجبة والأموال المدفوعة سالبة. وCPT ثم PV يحلّ المجهول.' },
+      sec: { label: 'AMORT', en: { n: 'AMORT', d: 'Opens the amortization worksheet.', x: 'Enter the first and last payment (P1, P2), then move down to read BAL, PRN and INT.' }, ar: { n: 'AMORT (جدول الاستهلاك)', d: 'يفتح جدول الاستهلاك.', x: 'أدخل أول دفعة وآخر دفعة (P1 وP2)، ثم انزل لقراءة BAL وPRN وINT.' } }
+    },
+    PMT: {
+      en: { n: 'PMT (payment)', d: 'Stores the payment made each period.', x: 'Same sign rule as PV: a loan payment you make is negative. CPT then PMT solves for it.' },
+      ar: { n: 'PMT (الدفعة)', d: 'يخزّن الدفعة المسددة كل فترة.', x: 'القاعدة نفسها في الإشارة: دفعة القرض التي تسددها سالبة. وCPT ثم PMT يحلّ المجهول.' },
+      sec: { label: 'BGN', en: { n: 'BGN', d: 'Opens the END / BGN setting for payment timing.', x: 'Press 2ND SET to switch. BGN shows on the display when payments fall at the start of each period.' }, ar: { n: 'BGN (توقيت الدفعة)', d: 'يفتح ضبط END / BGN لتوقيت الدفعات.', x: 'اضغط 2ND SET للتبديل، ويظهر BGN على الشاشة عندما تكون الدفعات في بداية كل فترة.' } }
+    },
+    FV: {
+      en: { n: 'FV (future value)', d: 'Stores the value at the end.', x: 'CPT then FV solves for it. With no payments, enter 0 and press PMT first.' },
+      ar: { n: 'FV (القيمة المستقبلية)', d: 'يخزّن القيمة في نهاية المدة.', x: 'CPT ثم FV يحلّ المجهول. وإذا لم توجد دفعات، أدخل 0 واضغط PMT أولاً.' },
+      sec: { label: 'CLR TVM', en: { n: 'CLR TVM', d: 'Clears N, I/Y, PV, PMT and FV to zero.', x: 'It leaves P/Y, C/Y and END/BGN as they are.' }, ar: { n: 'CLR TVM (مسح القيمة الزمنية)', d: 'يصفّر N وI/Y وPV وPMT وFV.', x: 'ويترك P/Y وC/Y وEND/BGN كما هي.' } }
+    },
+    PCT: {
+      en: { n: '% (percent)', d: 'Divides the number by 100.', x: 'After + or − it gives that percent of the first number: 200 + 5 % shows 10, then = gives 210.' },
+      ar: { n: '% (النسبة المئوية)', d: 'يقسم الرقم على 100.', x: 'بعد + أو − يعطي هذه النسبة من الرقم الأول: 200 + 5 % يظهر 10، ثم = يعطي 210.' },
+      sec: { label: 'K', en: { n: 'K (constant)', d: 'Turns on the constant feature.', x: 'The calculator repeats the last operation and number each time you press =.' }, ar: { n: 'K (الثابت)', d: 'يشغّل خاصية الثابت.', x: 'تعيد الحاسبة آخر عملية وآخر رقم عند كل ضغط على =.' } }
+    },
+    SQRT: {
+      en: { n: '√x (square root)', d: 'Takes the square root of the number on the display.', x: 'A negative number gives Error 2.' },
+      ar: { n: '√x (الجذر التربيعي)', d: 'يحسب الجذر التربيعي للرقم المعروض.', x: 'الرقم السالب يعطي الخطأ 2.' }
+    },
+    SQR: {
+      en: { n: 'x² (square)', d: 'Squares the number on the display.', x: 'Finish the sum first: 1 + 0.05 then = then x².' },
+      ar: { n: 'x² (المربع)', d: 'يربّع الرقم المعروض.', x: 'أكمل العملية أولاً: 1 + 0.05 ثم = ثم x².' }
+    },
+    RECIP: {
+      en: { n: '1/x (reciprocal)', d: 'Divides 1 by the number on the display.', x: 'Zero gives Error 1.' },
+      ar: { n: '1/x (المقلوب)', d: 'يقسم 1 على الرقم المعروض.', x: 'الصفر يعطي الخطأ 1.' }
+    },
+    DIV: {
+      en: { n: '÷ (divide)', d: 'Divides the number before it by the number after it.', x: 'In Chain mode operations run left to right; AOS follows algebra.' },
+      ar: { n: '÷ (قسمة)', d: 'يقسم الرقم السابق على الرقم التالي.', x: 'في نمط Chain تُنفّذ العمليات من اليسار إلى اليمين، وفي AOS تُتبع قواعد الجبر.' },
+      sec: { label: 'Rand', en: { n: 'Rand', d: 'Shows a random number between 0 and 1.', x: 'Each press gives a new number.' }, ar: { n: 'Rand (رقم عشوائي)', d: 'يعرض رقماً عشوائياً بين 0 و1.', x: 'كل ضغطة تعطي رقماً جديداً.' } }
+    },
+    INV: {
+      en: { n: 'INV (inverse)', d: 'Makes the next function do its opposite.', x: 'INV LN gives e to the power, INV yˣ takes a root, INV SIN gives the angle. INV shows on the display; press again to cancel.' },
+      ar: { n: 'INV (العكس)', d: 'يجعل الوظيفة التالية تنفّذ عكسها.', x: 'INV LN يعطي e مرفوعة للقوة، وINV yˣ يستخرج جذراً، وINV SIN يعطي الزاوية. يظهر INV على الشاشة، واضغطه مرة أخرى للإلغاء.' },
+      sec: { label: 'HYP', en: { n: 'HYP', d: 'Makes the next SIN, COS or TAN hyperbolic.', x: 'Press 2ND HYP and then the trigonometric key.' }, ar: { n: 'HYP (الزائدية)', d: 'يجعل SIN أو COS أو TAN التالي زائدياً.', x: 'اضغط 2ND HYP ثم مفتاح النسبة المثلثية.' } }
+    },
+    LP: {
+      en: { n: '( (open bracket)', d: 'Starts a part of a calculation worked out first.', x: 'Close it with ). In AOS the brackets follow the algebra rules.' },
+      ar: { n: '( (قوس فتح)', d: 'يبدأ جزءاً من العملية يُحسب أولاً.', x: 'أغلقه بـ ). وفي نمط AOS تتبع الأقواس قواعد الجبر.' },
+      sec: { label: 'SIN', en: { n: 'SIN', d: 'Sine of the number on the display.', x: 'Uses degrees or radians as set in FORMAT.' }, ar: { n: 'SIN (الجيب)', d: 'جيب الرقم المعروض.', x: 'يستخدم الدرجات أو الراديان حسب إعداد FORMAT.' } }
+    },
+    RP: {
+      en: { n: ') (close bracket)', d: 'Ends a bracketed part and shows its value.', x: 'Pressing = closes any bracket left open.' },
+      ar: { n: ') (قوس إغلاق)', d: 'ينهي الجزء بين القوسين ويعرض قيمته.', x: 'الضغط على = يغلق أي قوس بقي مفتوحاً.' },
+      sec: { label: 'COS', en: { n: 'COS', d: 'Cosine of the number on the display.', x: 'Uses degrees or radians as set in FORMAT.' }, ar: { n: 'COS (جيب التمام)', d: 'جيب تمام الرقم المعروض.', x: 'يستخدم الدرجات أو الراديان حسب إعداد FORMAT.' } }
+    },
+    POW: {
+      en: { n: 'yˣ (power)', d: 'Raises a number to a power.', x: 'Key the number, press yˣ, key the power, then =. For a root use INV yˣ.' },
+      ar: { n: 'yˣ (الأس)', d: 'يرفع رقماً إلى قوة.', x: 'اكتب الرقم ثم yˣ ثم القوة ثم =. ولاستخراج جذر استخدم INV yˣ.' },
+      sec: { label: 'TAN', en: { n: 'TAN', d: 'Tangent of the number on the display.', x: 'Uses degrees or radians as set in FORMAT.' }, ar: { n: 'TAN (الظل)', d: 'ظل الرقم المعروض.', x: 'يستخدم الدرجات أو الراديان حسب إعداد FORMAT.' } }
+    },
+    MUL: {
+      en: { n: '× (multiply)', d: 'Multiplies the number before it by the number after it.', x: 'Pressing two operators in a row keeps the second one.' },
+      ar: { n: '× (ضرب)', d: 'يضرب الرقم السابق في الرقم التالي.', x: 'الضغط على عمليتين متتاليتين يُبقي الثانية.' },
+      sec: { label: 'x!', en: { n: 'x! (factorial)', d: 'Factorial of a whole number from 0 to 69.', x: '5 x! gives 120.' }, ar: { n: 'x! (المضروب)', d: 'مضروب عدد صحيح من 0 إلى 69.', x: '5 x! يعطي 120.' } }
+    },
+    LN: {
+      en: { n: 'LN (natural log)', d: 'Natural logarithm of the number on the display.', x: 'Zero or a negative number gives Error 2.' },
+      ar: { n: 'LN (اللوغاريتم الطبيعي)', d: 'اللوغاريتم الطبيعي للرقم المعروض.', x: 'الصفر أو الرقم السالب يعطي الخطأ 2.' },
+      sec: { label: 'eˣ', en: { n: 'eˣ', d: 'Raises e to the power of the number on the display.', x: 'The inverse of LN.' }, ar: { n: 'eˣ', d: 'يرفع e إلى قوة الرقم المعروض.', x: 'وهو عكس LN.' } }
+    },
+    D7: {
+      en: { n: '7', d: 'Types the digit 7.', x: '' },
+      ar: { n: '7', d: 'يكتب الرقم 7.', x: '' },
+      sec: { label: 'Data', en: { n: 'DATA', d: 'Opens the data worksheet.', x: 'Enter X01, Y01, X02 ... up to 50 points. For one-variable statistics Y is the frequency.' }, ar: { n: 'DATA (البيانات)', d: 'يفتح جدول البيانات.', x: 'أدخل X01 وY01 وX02 ... حتى 50 نقطة. وفي الإحصاء لمتغير واحد يكون Y هو التكرار.' } }
+    },
+    D8: {
+      en: { n: '8', d: 'Types the digit 8.', x: '' },
+      ar: { n: '8', d: 'يكتب الرقم 8.', x: '' },
+      sec: { label: 'Stat', en: { n: 'STAT', d: 'Opens the statistics worksheet.', x: 'Choose the method with 2ND SET (LIN, Ln, EXP, PWR, 1-V), then move down for n, mean, standard deviations, a, b and r.' }, ar: { n: 'STAT (الإحصاء)', d: 'يفتح جدول الإحصاء.', x: 'اختر الطريقة بـ 2ND SET (LIN أو Ln أو EXP أو PWR أو 1-V)، ثم انزل لقراءة n والمتوسط والانحرافات وa وb وr.' } }
+    },
+    D9: {
+      en: { n: '9', d: 'Types the digit 9.', x: '' },
+      ar: { n: '9', d: 'يكتب الرقم 9.', x: '' },
+      sec: { label: 'Bond', en: { n: 'BOND', d: 'Opens the bond worksheet.', x: 'SDT, CPN, RDT, RV, day-count, coupons per year, then YLD, PRI and AI. PRI is the clean price per 100 of par.' }, ar: { n: 'BOND (السند)', d: 'يفتح جدول السند.', x: 'SDT وCPN وRDT وRV وأساس الأيام وعدد القسائم، ثم YLD وPRI وAI. وPRI هو السعر النظيف لكل 100 من القيمة الاسمية.' } }
+    },
+    MINUS: {
+      en: { n: '− (minus)', d: 'Subtracts the number after it from the number before it.', x: 'To make a number negative, type it and press +/−.' },
+      ar: { n: '− (طرح)', d: 'يطرح الرقم التالي من الرقم السابق.', x: 'لجعل الرقم سالباً اكتبه ثم اضغط +/−.' },
+      sec: { label: 'nPr', en: { n: 'nPr', d: 'Permutations: ordered ways to pick r items from n.', x: '10 2ND nPr 3 = gives 720.' }, ar: { n: 'nPr (التباديل)', d: 'التباديل: عدد الطرق المرتبة لاختيار r من n.', x: '10 2ND nPr 3 = يعطي 720.' } }
+    },
+    STO: {
+      en: { n: 'STO (store)', d: 'Stores the number in a memory.', x: 'STO then a digit 0–9. STO + digit adds to the memory; −, ×, ÷ and yˣ work the same way.' },
+      ar: { n: 'STO (تخزين)', d: 'يخزّن الرقم في إحدى الذاكرات.', x: 'STO ثم رقم من 0 إلى 9. وSTO + رقم يضيف إلى الذاكرة، وكذلك − و× و÷ وyˣ.' },
+      sec: { label: 'Round', en: { n: 'ROUND', d: 'Rounds the number on the display to the decimals shown.', x: 'Later steps then use the rounded figure.' }, ar: { n: 'ROUND (تقريب)', d: 'يقرّب الرقم المعروض إلى عدد المنازل الظاهرة.', x: 'وتستخدم الخطوات التالية الرقم المقرّب.' } }
+    },
+    D4: {
+      en: { n: '4', d: 'Types the digit 4.', x: '' },
+      ar: { n: '4', d: 'يكتب الرقم 4.', x: '' },
+      sec: { label: 'Depr', en: { n: 'DEPR', d: 'Opens the depreciation worksheet.', x: 'Choose SL, SYD, DB or DBX with 2ND SET, then enter LIF, M01, CST, SAL and YR to read DEP, RBV and RDV.' }, ar: { n: 'DEPR (الإهلاك)', d: 'يفتح جدول الإهلاك.', x: 'اختر SL أو SYD أو DB أو DBX بـ 2ND SET، ثم أدخل LIF وM01 وCST وSAL وYR لتقرأ DEP وRBV وRDV.' } }
+    },
+    D5: {
+      en: { n: '5', d: 'Types the digit 5.', x: '' },
+      ar: { n: '5', d: 'يكتب الرقم 5.', x: '' },
+      sec: { label: 'Δ%', en: { n: 'Δ%', d: 'Opens the percent change worksheet.', x: 'OLD, NEW, %CH and #PD. Enter any three and compute the fourth.' }, ar: { n: 'Δ% (التغير النسبي)', d: 'يفتح جدول التغير النسبي.', x: 'OLD وNEW و%CH و#PD. أدخل أي ثلاثة واحسب الرابع.' } }
+    },
+    D6: {
+      en: { n: '6', d: 'Types the digit 6.', x: '' },
+      ar: { n: '6', d: 'يكتب الرقم 6.', x: '' },
+      sec: { label: 'Brkevn', en: { n: 'BRKEVN', d: 'Opens the breakeven worksheet.', x: 'FC, VC, P, PFT and Q. Enter four and compute the fifth.' }, ar: { n: 'BRKEVN (نقطة التعادل)', d: 'يفتح جدول نقطة التعادل.', x: 'FC وVC وP وPFT وQ. أدخل أربعة واحسب الخامس.' } }
+    },
+    PLUS: {
+      en: { n: '+ (plus)', d: 'Adds the number after it to the number before it.', x: '' },
+      ar: { n: '+ (جمع)', d: 'يجمع الرقم التالي إلى الرقم السابق.', x: '' },
+      sec: { label: 'nCr', en: { n: 'nCr', d: 'Combinations: ways to pick r items from n when order does not matter.', x: '10 2ND nCr 3 = gives 120.' }, ar: { n: 'nCr (التوافيق)', d: 'التوافيق: طرق اختيار r من n دون اعتبار الترتيب.', x: '10 2ND nCr 3 = يعطي 120.' } }
+    },
+    RCL: {
+      en: { n: 'RCL (recall)', d: 'Shows a stored value.', x: 'RCL then a digit for a memory, or RCL then a TVM key for what that key holds.' },
+      ar: { n: 'RCL (استدعاء)', d: 'يعرض قيمة مخزّنة.', x: 'RCL ثم رقم لإحدى الذاكرات، أو RCL ثم مفتاح من مفاتيح القيمة الزمنية لعرض ما يحمله.' }
+    },
+    D1: {
+      en: { n: '1', d: 'Types the digit 1.', x: '' },
+      ar: { n: '1', d: 'يكتب الرقم 1.', x: '' },
+      sec: { label: 'Date', en: { n: 'DATE', d: 'Opens the date worksheet.', x: 'DT1, DT2 and DBD, counted as actual days (ACT) or 30-day months (360). Enter dates as mm.ddyy.' }, ar: { n: 'DATE (التاريخ)', d: 'يفتح جدول التاريخ.', x: 'DT1 وDT2 وDBD، محسوبة بالأيام الفعلية (ACT) أو بأشهر 30 يوماً (360). أدخل التاريخ بصيغة شهر.يوم.سنة.' } }
+    },
+    D2: {
+      en: { n: '2', d: 'Types the digit 2.', x: '' },
+      ar: { n: '2', d: 'يكتب الرقم 2.', x: '' },
+      sec: { label: 'I Conv', en: { n: 'ICONV', d: 'Opens the interest conversion worksheet.', x: 'NOM, EFF and C/Y. Enter the compounding periods and one rate, then compute the other.' }, ar: { n: 'ICONV (تحويل الفائدة)', d: 'يفتح جدول تحويل سعر الفائدة.', x: 'NOM وEFF وC/Y. أدخل عدد مرات التركيب وأحد السعرين ثم احسب الآخر.' } }
+    },
+    D3: {
+      en: { n: '3', d: 'Types the digit 3.', x: '' },
+      ar: { n: '3', d: 'يكتب الرقم 3.', x: '' },
+      sec: { label: 'Profit', en: { n: 'PROFIT', d: 'Opens the profit margin worksheet.', x: 'CST, SEL and MAR. Enter two and compute the third. MAR is profit as a percent of the selling price.' }, ar: { n: 'PROFIT (هامش الربح)', d: 'يفتح جدول هامش الربح.', x: 'CST وSEL وMAR. أدخل اثنين واحسب الثالث. وMAR هو الربح كنسبة من سعر البيع.' } }
+    },
+    EQ: {
+      en: { n: '= (equals)', d: 'Finishes the calculation and shows the answer.', x: 'In Chain mode it works left to right; in AOS it follows algebra.' },
+      ar: { n: '= (يساوي)', d: 'ينهي العملية ويعرض الناتج.', x: 'في نمط Chain يعمل من اليسار إلى اليمين، وفي AOS يتبع الجبر.' },
+      sec: { label: 'ANS', en: { n: 'ANS', d: 'Brings back the last answer.', x: 'Use it in the next calculation without retyping.' }, ar: { n: 'ANS (آخر ناتج)', d: 'يستدعي آخر ناتج.', x: 'استخدمه في العملية التالية دون إعادة كتابته.' } }
+    },
+    CEC: {
+      en: { n: 'CE/C (clear)', d: 'Clears the number you are typing, then the calculation.', x: 'It also clears an error. It does not clear TVM values or worksheet data.' },
+      ar: { n: 'CE/C (مسح)', d: 'يمسح الرقم الذي تكتبه ثم العملية.', x: 'ويمسح رسالة الخطأ أيضاً، لكنه لا يمسح قيم القيمة الزمنية ولا بيانات الجداول.' },
+      sec: { label: 'CLR Work', en: { n: 'CLR WORK', d: 'Clears the worksheet you are in.', x: 'CF, DATA, BOND, DEPR and the others go back to their starting values.' }, ar: { n: 'CLR WORK (مسح الجدول)', d: 'يمسح الجدول الذي أنت فيه.', x: 'تعود جداول CF وDATA وBOND وDEPR وغيرها إلى قيمها الابتدائية.' } }
+    },
+    D0: {
+      en: { n: '0', d: 'Types the digit 0.', x: '' },
+      ar: { n: '0', d: 'يكتب الرقم 0.', x: '' },
+      sec: { label: 'MEM', en: { n: 'MEM', d: 'Opens the memory worksheet.', x: 'Shows M0 to M9. 2ND CLR WORK here clears all ten.' }, ar: { n: 'MEM (الذاكرة)', d: 'يفتح جدول الذاكرة.', x: 'يعرض M0 إلى M9، و2ND CLR WORK هنا يمسح العشر كلها.' } }
+    },
+    DOT: {
+      en: { n: '. (decimal point)', d: 'Types a decimal point.', x: '' },
+      ar: { n: '. (الفاصلة العشرية)', d: 'يكتب الفاصلة العشرية.', x: '' },
+      sec: { label: 'Format', en: { n: 'FORMAT', d: 'Opens the format settings.', x: 'DEC, angle unit, US or European dates, US or European separators, and Chn or AOS.' }, ar: { n: 'FORMAT (التنسيق)', d: 'يفتح إعدادات التنسيق.', x: 'عدد المنازل العشرية، ووحدة الزاوية، والتاريخ الأمريكي أو الأوروبي، والفاصل الأمريكي أو الأوروبي، وChn أو AOS.' } }
+    },
+    SIGN: {
+      en: { n: '+|− (change sign)', d: 'Changes the sign of the number on the display.', x: 'Type 1000 and press +|− to enter an outflow of −1,000.' },
+      ar: { n: '+|− (تغيير الإشارة)', d: 'يغيّر إشارة الرقم المعروض.', x: 'اكتب 1000 واضغط +|− لإدخال تدفق خارج قدره −1000.' },
+      sec: { label: 'Reset', en: { n: 'RESET', d: 'Puts every setting, memory and worksheet back to the factory values.', x: 'Press 2ND RESET, then ENTER to confirm. Everything you stored is lost.' }, ar: { n: 'RESET (إعادة الضبط)', d: 'يعيد كل الإعدادات والذاكرة والجداول إلى قيم المصنع.', x: 'اضغط 2ND RESET ثم ENTER للتأكيد، وستفقد كل ما خزّنته.' } }
+    }
+  };
+  root.BA2GUIDE = K;
+})(typeof self !== 'undefined' ? self : this);
+
+/* guide.fr.js */
+/* French text for the per-key guide (added onto BA2GUIDE). */
+(function (root) {
+  var G = root.BA2GUIDE;
+  if (!G) return;
+  var F = {
+    CPT: { n: 'CPT (calculer)', d: 'Calcule la valeur de la variable affichée.', x: 'Dans les touches TVM, appuyez sur CPT puis sur la touche à résoudre (CPT PMT). Dans une feuille, CPT calcule la ligne affichée.' },
+    ENTER: { n: 'ENTER', d: 'Enregistre le nombre saisi dans la ligne affichée.', x: 'Dans une feuille, tapez un nombre puis ENTER pour l’affecter à la variable. Dans la calculatrice standard ENTER ne fait rien : utilisez =.' },
+    UP: { n: 'Flèche haut', d: 'Monte d’une ligne dans une feuille.', x: 'Pour revenir à une variable précédente et la vérifier ou la modifier.' },
+    DOWN: { n: 'Flèche bas', d: 'Descend d’une ligne dans une feuille.', x: 'Sur une ligne calculée comme DEP ou une statistique, s’y placer affiche le résultat.' },
+    ON: { n: 'ON/OFF', d: 'Allume et éteint la calculatrice.', x: 'L’extinction efface l’écran et un calcul inachevé, mais garde les mémoires, les valeurs des feuilles et les réglages.' },
+    '2ND': { n: '2nd', d: 'Fait exécuter par la touche suivante la fonction imprimée au-dessus.', x: 'L’indicateur 2nd reste affiché jusqu’à la touche suivante. Appuyez de nouveau sur 2nd pour annuler.' },
+    CF: { n: 'CF (flux de trésorerie)', d: 'Ouvre la feuille des flux de trésorerie.', x: 'CFo est le flux d’aujourd’hui, puis C01, C02… avec une fréquence F01, F02… jusqu’à 24 flux. Appuyez sur 2ND CLR WORK à l’ouverture.' },
+    NPV: { n: 'NPV', d: 'Ouvre la feuille NPV pour les flux saisis dans CF.', x: 'Saisissez le taux d’actualisation par période dans I (10 pour 10 %), ENTER, puis DOWN et CPT.' },
+    IRR: { n: 'IRR', d: 'Calcule le taux de rentabilité interne des flux de CF.', x: 'Appuyez sur IRR puis CPT. Si les flux changent de signe plus d’une fois, la calculatrice donne la solution la plus proche de zéro.' },
+    RIGHT: { n: 'Flèche droite', d: 'Efface le dernier chiffre saisi.', x: 'Elle agit seulement pendant la saisie d’un nombre et n’efface pas un résultat calculé.' },
+    N: { n: 'N (nombre de périodes)', d: 'Enregistre le nombre de périodes.', x: 'N compte les paiements, pas les années : un prêt mensuel de 30 ans donne 360. CPT puis N résout l’inconnue.' },
+    IY: { n: 'I/Y (taux d’intérêt)', d: 'Enregistre le taux annuel en pourcentage.', x: 'La calculatrice le convertit en taux par période avec P/Y et C/Y. CPT puis I/Y résout l’inconnue.' },
+    PV: { n: 'PV (valeur actuelle)', d: 'Enregistre la valeur d’aujourd’hui.', x: 'L’argent reçu est positif, l’argent versé est négatif. CPT puis PV résout l’inconnue.' },
+    PMT: { n: 'PMT (paiement)', d: 'Enregistre le paiement de chaque période.', x: 'Même règle de signe que PV : une mensualité que vous payez est négative. CPT puis PMT résout l’inconnue.' },
+    FV: { n: 'FV (valeur future)', d: 'Enregistre la valeur à la fin.', x: 'CPT puis FV résout l’inconnue. Sans paiements, saisissez 0 puis PMT.' },
+    PCT: { n: '% (pourcentage)', d: 'Divise le nombre par 100.', x: 'Après + ou −, il donne ce pourcentage du premier nombre : 200 + 5 % affiche 10, puis = donne 210.' },
+    SQRT: { n: '√x (racine carrée)', d: 'Racine carrée du nombre affiché.', x: 'Un nombre négatif donne Error 2.' },
+    SQR: { n: 'x² (carré)', d: 'Carré du nombre affiché.', x: 'Terminez le calcul d’abord : 1 + 0.05 puis = puis x².' },
+    RECIP: { n: '1/x (inverse)', d: 'Divise 1 par le nombre affiché.', x: 'Zéro donne Error 1.' },
+    DIV: { n: '÷ (diviser)', d: 'Divise le nombre précédent par le suivant.', x: 'En mode Chain les opérations vont de gauche à droite ; AOS suit l’algèbre.' },
+    INV: { n: 'INV (inverse)', d: 'Fait exécuter à la fonction suivante son opposé.', x: 'INV LN donne e puissance, INV yˣ prend une racine, INV SIN donne l’angle. INV s’affiche ; appuyez encore pour annuler.' },
+    LP: { n: '( (parenthèse ouvrante)', d: 'Commence une partie calculée en premier.', x: 'Fermez avec ). En AOS les parenthèses suivent les règles algébriques.' },
+    RP: { n: ') (parenthèse fermante)', d: 'Termine une partie entre parenthèses et affiche sa valeur.', x: 'Appuyer sur = ferme toute parenthèse restée ouverte.' },
+    POW: { n: 'yˣ (puissance)', d: 'Élève un nombre à une puissance.', x: 'Tapez le nombre, yˣ, la puissance, puis =. Pour une racine, utilisez INV yˣ.' },
+    MUL: { n: '× (multiplier)', d: 'Multiplie le nombre précédent par le suivant.', x: 'Deux opérateurs de suite gardent le second.' },
+    LN: { n: 'LN (logarithme népérien)', d: 'Logarithme népérien du nombre affiché.', x: 'Zéro ou un négatif donne Error 2.' },
+    D7: { n: '7', d: 'Tape le chiffre 7.', x: '' },
+    D8: { n: '8', d: 'Tape le chiffre 8.', x: '' },
+    D9: { n: '9', d: 'Tape le chiffre 9.', x: '' },
+    MINUS: { n: '− (moins)', d: 'Retire le nombre suivant du précédent.', x: 'Pour rendre un nombre négatif, tapez-le puis +|−.' },
+    STO: { n: 'STO (mémoriser)', d: 'Range le nombre dans une mémoire.', x: 'STO puis un chiffre de 0 à 9. STO + chiffre ajoute à la mémoire ; −, ×, ÷ et yˣ fonctionnent de même.' },
+    D4: { n: '4', d: 'Tape le chiffre 4.', x: '' },
+    D5: { n: '5', d: 'Tape le chiffre 5.', x: '' },
+    D6: { n: '6', d: 'Tape le chiffre 6.', x: '' },
+    PLUS: { n: '+ (plus)', d: 'Ajoute le nombre suivant au précédent.', x: '' },
+    RCL: { n: 'RCL (rappeler)', d: 'Affiche une valeur mémorisée.', x: 'RCL puis un chiffre pour une mémoire, ou RCL puis une touche TVM pour ce qu’elle contient.' },
+    D1: { n: '1', d: 'Tape le chiffre 1.', x: '' },
+    D2: { n: '2', d: 'Tape le chiffre 2.', x: '' },
+    D3: { n: '3', d: 'Tape le chiffre 3.', x: '' },
+    EQ: { n: '= (égal)', d: 'Termine le calcul et affiche le résultat.', x: 'En mode Chain il va de gauche à droite ; en AOS il suit l’algèbre.' },
+    CEC: { n: 'CE/C (effacer)', d: 'Efface le nombre en cours, puis le calcul.', x: 'Efface aussi une erreur. Ne touche pas aux valeurs TVM ni aux données des feuilles.' },
+    D0: { n: '0', d: 'Tape le chiffre 0.', x: '' },
+    DOT: { n: '. (virgule décimale)', d: 'Tape un point décimal.', x: '' },
+    SIGN: { n: '+|− (changer de signe)', d: 'Change le signe du nombre affiché.', x: 'Tapez 1000 puis +|− pour saisir une sortie de −1 000.' },
+    sec: {
+      CPT: { n: 'QUIT', d: 'Quitte la feuille et revient à la calculatrice standard.', x: 'Les valeurs saisies restent enregistrées, vous pouvez revenir plus tard.' },
+      ENTER: { n: 'SET', d: 'Fait passer un réglage au choix suivant.', x: 'Utilisé pour END/BGN, ACT/360, 2/Y ou 1/Y, la méthode d’amortissement, la méthode statistique et les lignes de format.' },
+      UP: { n: 'DEL', d: 'Supprime le flux ou le point de données affiché.', x: 'Les éléments suivants remontent d’une place.' },
+      DOWN: { n: 'INS', d: 'Insère un flux ou un point de données vide à la ligne affichée.', x: 'Les éléments suivants descendent d’une place.' },
+      N: { n: 'xP/Y', d: 'Multiplie le nombre affiché par P/Y.', x: 'Avec P/Y à 12, taper 30 puis 2ND xP/Y donne 360. Appuyez ensuite sur N pour l’enregistrer.' },
+      IY: { n: 'P/Y', d: 'Ouvre les paiements par an et les capitalisations par an.', x: 'Saisir P/Y règle C/Y sur la même valeur ; DOWN pour changer C/Y seul.' },
+      PV: { n: 'AMORT', d: 'Ouvre la feuille d’amortissement.', x: 'Saisissez le premier et le dernier paiement (P1, P2), puis descendez pour lire BAL, PRN et INT.' },
+      PMT: { n: 'BGN', d: 'Ouvre le réglage END / BGN du moment des paiements.', x: '2ND SET pour basculer. BGN s’affiche quand les paiements tombent en début de période.' },
+      FV: { n: 'CLR TVM', d: 'Remet N, I/Y, PV, PMT et FV à zéro.', x: 'P/Y, C/Y et END/BGN restent inchangés.' },
+      PCT: { n: 'K (constante)', d: 'Active la constante.', x: 'La calculatrice répète la dernière opération et le dernier nombre à chaque =.' },
+      DIV: { n: 'Rand', d: 'Affiche un nombre aléatoire entre 0 et 1.', x: 'Chaque appui donne un nouveau nombre.' },
+      INV: { n: 'HYP', d: 'Rend hyperboliques SIN, COS ou TAN suivants.', x: 'Appuyez sur 2ND HYP puis sur la touche trigonométrique.' },
+      LP: { n: 'SIN', d: 'Sinus du nombre affiché.', x: 'Utilise les degrés ou les radians réglés dans FORMAT.' },
+      RP: { n: 'COS', d: 'Cosinus du nombre affiché.', x: 'Utilise les degrés ou les radians réglés dans FORMAT.' },
+      POW: { n: 'TAN', d: 'Tangente du nombre affiché.', x: 'Utilise les degrés ou les radians réglés dans FORMAT.' },
+      MUL: { n: 'x! (factorielle)', d: 'Factorielle d’un entier de 0 à 69.', x: '5 x! donne 120.' },
+      LN: { n: 'eˣ', d: 'Élève e à la puissance du nombre affiché.', x: 'L’inverse de LN.' },
+      D7: { n: 'DATA', d: 'Ouvre la feuille de données.', x: 'Saisissez X01, Y01, X02… jusqu’à 50 points. Pour une variable, Y est la fréquence.' },
+      D8: { n: 'STAT', d: 'Ouvre la feuille de statistiques.', x: 'Choisissez la méthode avec 2ND SET (LIN, Ln, EXP, PWR, 1-V), puis descendez pour n, les écarts-types, a, b et r.' },
+      D9: { n: 'BOND', d: 'Ouvre la feuille des obligations.', x: 'SDT, CPN, RDT, RV, base de jours, coupons par an, puis YLD, PRI et AI. PRI est le prix propre pour 100 de nominal.' },
+      MINUS: { n: 'nPr', d: 'Arrangements : façons ordonnées de choisir r éléments parmi n.', x: '10 2ND nPr 3 = donne 720.' },
+      STO: { n: 'ROUND', d: 'Arrondit le nombre affiché aux décimales réglées.', x: 'Les étapes suivantes utilisent ensuite le chiffre arrondi.' },
+      D4: { n: 'DEPR', d: 'Ouvre la feuille d’amortissement comptable.', x: 'Choisissez SL, SYD, DB ou DBX avec 2ND SET, puis saisissez LIF, M01, CST, SAL et YR pour lire DEP, RBV et RDV.' },
+      D5: { n: 'Δ%', d: 'Ouvre la feuille de variation en pourcentage.', x: 'OLD, NEW, %CH et #PD. Saisissez trois valeurs et calculez la quatrième.' },
+      D6: { n: 'BRKEVN', d: 'Ouvre la feuille du seuil de rentabilité.', x: 'FC, VC, P, PFT et Q. Saisissez quatre valeurs et calculez la cinquième.' },
+      PLUS: { n: 'nCr', d: 'Combinaisons : façons de choisir r éléments parmi n sans ordre.', x: '10 2ND nCr 3 = donne 120.' },
+      D1: { n: 'DATE', d: 'Ouvre la feuille des dates.', x: 'DT1, DT2 et DBD, comptés en jours réels (ACT) ou en mois de 30 jours (360). Saisissez les dates en mm.jjaa.' },
+      D2: { n: 'ICONV', d: 'Ouvre la feuille de conversion des taux.', x: 'NOM, EFF et C/Y. Saisissez les périodes et un taux, puis calculez l’autre.' },
+      D3: { n: 'PROFIT', d: 'Ouvre la feuille de marge.', x: 'CST, SEL et MAR. Saisissez deux valeurs et calculez la troisième. MAR est le profit en pourcentage du prix de vente.' },
+      EQ: { n: 'ANS', d: 'Rappelle la dernière réponse.', x: 'Utilisez-la dans le calcul suivant sans la retaper.' },
+      CEC: { n: 'CLR WORK', d: 'Efface la feuille en cours.', x: 'CF, DATA, BOND, DEPR et les autres reviennent à leurs valeurs de départ.' },
+      D0: { n: 'MEM', d: 'Ouvre la feuille des mémoires.', x: 'Affiche M0 à M9. 2ND CLR WORK ici efface les dix.' },
+      DOT: { n: 'FORMAT', d: 'Ouvre les réglages de format.', x: 'DEC, unité d’angle, dates US ou européennes, séparateurs US ou européens, et Chn ou AOS.' },
+      SIGN: { n: 'RESET', d: 'Remet tous les réglages, mémoires et feuilles aux valeurs d’usine.', x: 'Appuyez sur 2ND RESET puis ENTER pour confirmer. Tout ce que vous avez enregistré est perdu.' }
+    }
+  };
+  for (var k in F) {
+    if (k === 'sec') continue;
+    if (G[k]) G[k].fr = F[k];
+  }
+  for (var k2 in F.sec) {
+    if (G[k2] && G[k2].sec) G[k2].sec.fr = F.sec[k2];
+  }
+})(typeof self !== 'undefined' ? self : this);
+
+/* practice.js */
+/* Practice exercises with answers and worked solutions. Answers are checked against the engine. */
+(function (root) {
+  var EX = [
+    { id: 't1', cat: 'tvm', answer: 14693.28, en: { q: 'You deposit 10,000 today at 8% a year. What is the balance after 5 years?', sol: '2ND CLR TVM · 5 N · 8 I/Y · 10000 +|− PV · 0 PMT · CPT FV → 14,693.28\nFV = 10,000 × 1.08^5' }, ar: { q: 'أودعت 10,000 اليوم بعائد 8% سنوياً. ما الرصيد بعد 5 سنوات؟', sol: '2ND CLR TVM · 5 N · 8 I/Y · 10000 +|− PV · 0 PMT · CPT FV → 14,693.28\nFV = 10,000 × 1.08^5' } },
+    { id: 't2', cat: 'tvm', answer: -16626.43, en: { q: 'You need 25,000 in 7 years and can earn 6% a year. How much must you set aside today?', sol: '2ND CLR TVM · 7 N · 6 I/Y · 0 PMT · 25000 FV · CPT PV → −16,626.43\nPV = 25,000 ÷ 1.06^7' }, ar: { q: 'تحتاج 25,000 بعد 7 سنوات ويمكنك تحقيق 6% سنوياً. كم يجب أن تودع اليوم؟', sol: '2ND CLR TVM · 7 N · 6 I/Y · 0 PMT · 25000 FV · CPT PV → −16,626.43\nPV = 25,000 ÷ 1.06^7' } },
+    { id: 't3', cat: 'tvm', answer: -1104.41, en: { q: 'A 200,000 mortgage at 5.25% a year over 30 years, paid monthly. What is the monthly payment?', sol: '2ND CLR TVM · 2ND P/Y 12 ENTER · 2ND QUIT · 360 N · 5.25 I/Y · 200000 PV · 0 FV · CPT PMT → −1,104.41' }, ar: { q: 'قرض سكني قدره 200,000 بفائدة 5.25% سنوياً لمدة 30 سنة بدفعات شهرية. ما قيمة الدفعة الشهرية؟', sol: '2ND CLR TVM · 2ND P/Y 12 ENTER · 2ND QUIT · 360 N · 5.25 I/Y · 200000 PV · 0 FV · CPT PMT → −1,104.41' } },
+    { id: 't4', cat: 'tvm', answer: 10.24, en: { q: 'At 7% a year, how many years does it take for a sum to double?', sol: '2ND CLR TVM · 1000 +|− PV · 2000 FV · 7 I/Y · 0 PMT · CPT N → 10.24 years\nN = ln(2) ÷ ln(1.07)' }, ar: { q: 'بفائدة 7% سنوياً، كم سنة يحتاج المبلغ حتى يتضاعف؟', sol: '2ND CLR TVM · 1000 +|− PV · 2000 FV · 7 I/Y · 0 PMT · CPT N → 10.24 سنة\nN = ln(2) ÷ ln(1.07)' } },
+    { id: 't5', cat: 'tvm', answer: 8.15, en: { q: 'An investment of 5,000 grows to 8,000 in 6 years. What annual rate did it earn?', sol: '2ND CLR TVM · 6 N · 5000 +|− PV · 8000 FV · 0 PMT · CPT I/Y → 8.15%\nI/Y = (8,000 ÷ 5,000)^(1/6) − 1' }, ar: { q: 'استثمار قدره 5,000 نما إلى 8,000 خلال 6 سنوات. ما معدل العائد السنوي؟', sol: '2ND CLR TVM · 6 N · 5000 +|− PV · 8000 FV · 0 PMT · CPT I/Y → 8.15%\nI/Y = (8,000 ÷ 5,000)^(1/6) − 1' } },
+    { id: 't6', cat: 'tvm', answer: 81939.67, en: { q: 'You save 500 at the end of every month for 10 years at 6% a year compounded monthly. What will you have?', sol: '2ND CLR TVM · 2ND P/Y 12 ENTER · 2ND QUIT · 120 N · 6 I/Y · 0 PV · 500 +|− PMT · CPT FV → 81,939.67' }, ar: { q: 'تدّخر 500 في نهاية كل شهر لمدة 10 سنوات بعائد 6% سنوياً يتراكم شهرياً. كم سيكون لديك؟', sol: '2ND CLR TVM · 2ND P/Y 12 ENTER · 2ND QUIT · 120 N · 6 I/Y · 0 PV · 500 +|− PMT · CPT FV → 81,939.67' } },
+    { id: 't7', cat: 'tvm', answer: -16121.38, en: { q: 'An annuity pays 2,000 at the end of each year for 15 years. At a 9% discount rate, what is it worth today?', sol: '2ND CLR TVM · 15 N · 9 I/Y · 2000 PMT · 0 FV · CPT PV → −16,121.38' }, ar: { q: 'دفعة سنوية قدرها 2,000 في نهاية كل سنة لمدة 15 سنة. بمعدل خصم 9%، ما قيمتها اليوم؟', sol: '2ND CLR TVM · 15 N · 9 I/Y · 2000 PMT · 0 FV · CPT PV → −16,121.38' } },
+    { id: 't8', cat: 'tvm', answer: -17572.30, en: { q: 'The same 2,000 a year for 15 years, but paid at the start of each year. What is it worth today at 9%?', sol: '2ND CLR TVM · 2ND BGN · 2ND SET (BGN shows) · 2ND QUIT · 15 N · 9 I/Y · 2000 PMT · CPT PV → −17,572.30' }, ar: { q: 'نفس الدفعة 2,000 سنوياً لمدة 15 سنة لكنها تُدفع في بداية كل سنة. ما قيمتها اليوم بمعدل 9%؟', sol: '2ND CLR TVM · 2ND BGN · 2ND SET (يظهر BGN) · 2ND QUIT · 15 N · 9 I/Y · 2000 PMT · CPT PV → −17,572.30' } },
+    { id: 't9', cat: 'tvm', answer: -780.04, en: { q: 'You want 100,000 in 8 years and can earn 7% a year compounded monthly. What monthly deposit gets you there?', sol: '2ND CLR TVM · 2ND P/Y 12 ENTER · 2ND QUIT · 96 N · 7 I/Y · 0 PV · 100000 FV · CPT PMT → −780.04' }, ar: { q: 'تريد 100,000 بعد 8 سنوات بعائد 7% سنوياً يتراكم شهرياً. ما الإيداع الشهري المطلوب؟', sol: '2ND CLR TVM · 2ND P/Y 12 ENTER · 2ND QUIT · 96 N · 7 I/Y · 0 PV · 100000 FV · CPT PMT → −780.04' } },
+    { id: 't10', cat: 'tvm', answer: -847.15, en: { q: 'A car costs 45,000, financed over 5 years at 4.9% a year with monthly payments. What is the payment?', sol: '2ND CLR TVM · 2ND P/Y 12 ENTER · 2ND QUIT · 60 N · 4.9 I/Y · 45000 PV · 0 FV · CPT PMT → −847.15' }, ar: { q: 'سيارة ثمنها 45,000 تُموّل على 5 سنوات بفائدة 4.9% سنوياً ودفعات شهرية. ما قيمة الدفعة؟', sol: '2ND CLR TVM · 2ND P/Y 12 ENTER · 2ND QUIT · 60 N · 4.9 I/Y · 45000 PV · 0 FV · CPT PMT → −847.15' } },
+
+    { id: 'c1', cat: 'cf', answer: -5.26, en: { q: 'A project costs 1,000 today and returns 400 a year for 3 years. At a 10% cost of capital, what is the NPV?', sol: 'CF · 2ND CLR WORK · 1000 +|− ENTER · ↓ 400 ENTER · ↓ 3 ENTER · NPV · 10 ENTER · ↓ · CPT → −5.26' }, ar: { q: 'مشروع تكلفته 1,000 اليوم ويعيد 400 سنوياً لمدة 3 سنوات. بمعدل خصم 10%، ما صافي القيمة الحالية؟', sol: 'CF · 2ND CLR WORK · 1000 +|− ENTER · ↓ 400 ENTER · ↓ 3 ENTER · NPV · 10 ENTER · ↓ · CPT → −5.26' } },
+    { id: 'c2', cat: 'cf', answer: 9.70, en: { q: 'Same project: −1,000 then 400 a year for 3 years. What is the IRR?', sol: 'CF · 2ND CLR WORK · 1000 +|− ENTER · ↓ 400 ENTER · ↓ 3 ENTER · IRR · CPT → 9.70%' }, ar: { q: 'المشروع نفسه: −1,000 ثم 400 سنوياً لمدة 3 سنوات. ما معدل العائد الداخلي؟', sol: 'CF · 2ND CLR WORK · 1000 +|− ENTER · ↓ 400 ENTER · ↓ 3 ENTER · IRR · CPT → 9.70%' } },
+    { id: 'c3', cat: 'cf', answer: 4071.64, en: { q: 'A machine costs 50,000 and saves 15,000 a year for 5 years. At 12%, what is the NPV?', sol: 'CF · 2ND CLR WORK · 50000 +|− ENTER · ↓ 15000 ENTER · ↓ 5 ENTER · NPV · 12 ENTER · ↓ · CPT → 4,071.64' }, ar: { q: 'آلة تكلفتها 50,000 وتوفر 15,000 سنوياً لمدة 5 سنوات. بمعدل 12%، ما صافي القيمة الحالية؟', sol: 'CF · 2ND CLR WORK · 50000 +|− ENTER · ↓ 15000 ENTER · ↓ 5 ENTER · NPV · 12 ENTER · ↓ · CPT → 4,071.64' } },
+    { id: 'c4', cat: 'cf', answer: 15.24, en: { q: 'Same machine: −50,000 then 15,000 a year for 5 years. What is the IRR?', sol: 'CF · 2ND CLR WORK · 50000 +|− ENTER · ↓ 15000 ENTER · ↓ 5 ENTER · IRR · CPT → 15.24%' }, ar: { q: 'الآلة نفسها: −50,000 ثم 15,000 سنوياً لمدة 5 سنوات. ما معدل العائد الداخلي؟', sol: 'CF · 2ND CLR WORK · 50000 +|− ENTER · ↓ 15000 ENTER · ↓ 5 ENTER · IRR · CPT → 15.24%' } },
+    { id: 'c5', cat: 'cf', answer: 7625.99, en: { q: 'A company pays 7,000 for a machine and expects 3,000 in year 1, 5,000 a year in years 2 to 5, and 4,000 in year 6. At 20%, what is the NPV?', sol: 'CF · 2ND CLR WORK · 7000 +|− ENTER · ↓ 3000 ENTER · ↓ 1 ENTER · ↓ 5000 ENTER · ↓ 4 ENTER · ↓ 4000 ENTER · ↓ 1 ENTER · NPV · 20 ENTER · ↓ · CPT → 7,625.99' }, ar: { q: 'تدفع شركة 7,000 لشراء آلة وتتوقع 3,000 في السنة الأولى، و5,000 سنوياً في السنوات 2 إلى 5، و4,000 في السنة السادسة. بمعدل 20%، ما صافي القيمة الحالية؟', sol: 'CF · 2ND CLR WORK · 7000 +|− ENTER · ↓ 3000 ENTER · ↓ 1 ENTER · ↓ 5000 ENTER · ↓ 4 ENTER · ↓ 4000 ENTER · ↓ 1 ENTER · NPV · 20 ENTER · ↓ · CPT → 7,625.99' } },
+    { id: 'c6', cat: 'cf', answer: 55.63, en: { q: 'The same cash flows. What is the IRR?', sol: 'CF (flows already entered) · IRR · CPT → 55.63%' }, ar: { q: 'التدفقات نفسها. ما معدل العائد الداخلي؟', sol: 'CF (التدفقات مسجلة) · IRR · CPT → 55.63%' } },
+
+    { id: 'a1', cat: 'amort', answer: -729.13, en: { q: 'A 120,000 loan at 6.125% a year for 30 years, monthly payments. What is the payment?', sol: '2ND CLR TVM · 2ND P/Y 12 ENTER · 2ND QUIT · 360 N · 6.125 I/Y · 120000 PV · CPT PMT → −729.13' }, ar: { q: 'قرض قدره 120,000 بفائدة 6.125% سنوياً لمدة 30 سنة بدفعات شهرية. ما قيمة الدفعة؟', sol: '2ND CLR TVM · 2ND P/Y 12 ENTER · 2ND QUIT · 360 N · 6.125 I/Y · 120000 PV · CPT PMT → −729.13' } },
+    { id: 'a2', cat: 'amort', answer: 118560.47, en: { q: 'Same loan. What is the balance left after the first 12 payments?', sol: 'AMORT · P1 = 1 · ↓ P2 = 12 · ↓ BAL → 118,560.47' }, ar: { q: 'القرض نفسه. ما الرصيد المتبقي بعد أول 12 دفعة؟', sol: 'AMORT · P1 = 1 · ↓ P2 = 12 · ↓ BAL → 118,560.47' } },
+    { id: 'a3', cat: 'amort', answer: -7310.02, en: { q: 'Same loan. How much interest is paid in the first 12 payments?', sol: 'AMORT · P1 = 1 · ↓ P2 = 12 · ↓ ↓ ↓ INT → −7,310.02' }, ar: { q: 'القرض نفسه. كم تبلغ الفائدة المدفوعة في أول 12 دفعة؟', sol: 'AMORT · P1 = 1 · ↓ P2 = 12 · ↓ ↓ ↓ INT → −7,310.02' } },
+    { id: 'a4', cat: 'amort', answer: -1439.54, en: { q: 'Same loan. How much principal is repaid in the first 12 payments?', sol: 'AMORT · P1 = 1 · ↓ P2 = 12 · ↓ ↓ PRN → −1,439.54' }, ar: { q: 'القرض نفسه. كم يبلغ أصل الدين المسدد في أول 12 دفعة؟', sol: 'AMORT · P1 = 1 · ↓ P2 = 12 · ↓ ↓ PRN → −1,439.54' } },
+
+    { id: 'b1', cat: 'bond', answer: 93.72, en: { q: 'A 5% semiannual bond matures in 8 years and the yield is 6%. Settlement is on a coupon date. What is the clean price per 100 of par?', sol: '2ND BOND · SDT 1.0120 · CPN 5 · RDT 1.0128 · RV 100 · ACT · 2/Y · YLD 6 · ↓ CPT PRI → 93.72' }, ar: { q: 'سند بقسيمة 5% تُدفع نصف سنوية ويستحق بعد 8 سنوات، والعائد 6%. التسوية في تاريخ قسيمة. ما السعر النظيف لكل 100 من القيمة الاسمية؟', sol: '2ND BOND · SDT 1.0120 · CPN 5 · RDT 1.0128 · RV 100 · ACT · 2/Y · YLD 6 · ↓ CPT PRI → 93.72' } },
+    { id: 'b2', cat: 'bond', answer: 115.59, en: { q: 'A 7% semiannual bond matures in 10 years. At a 5% yield, what is the price per 100 of par?', sol: '2ND BOND · SDT 1.0120 · CPN 7 · RDT 1.0130 · RV 100 · ACT · 2/Y · YLD 5 · ↓ CPT PRI → 115.59' }, ar: { q: 'سند بقسيمة 7% تُدفع نصف سنوية ويستحق بعد 10 سنوات. بعائد 5%، ما السعر لكل 100 من القيمة الاسمية؟', sol: '2ND BOND · SDT 1.0120 · CPN 7 · RDT 1.0130 · RV 100 · ACT · 2/Y · YLD 5 · ↓ CPT PRI → 115.59' } },
+    { id: 'b3', cat: 'bond', answer: 4.97, en: { q: 'A 4% semiannual bond maturing in 6 years trades at 95. What is the yield to maturity?', sol: '2ND BOND · SDT 1.0120 · CPN 4 · RDT 1.0126 · RV 100 · ACT · 2/Y · PRI 95 · ↑ CPT YLD → 4.97%' }, ar: { q: 'سند بقسيمة 4% نصف سنوية يستحق بعد 6 سنوات ويُتداول عند 95. ما العائد حتى الاستحقاق؟', sol: '2ND BOND · SDT 1.0120 · CPN 4 · RDT 1.0126 · RV 100 · ACT · 2/Y · PRI 95 · ↑ CPT YLD → 4.97%' } },
+    { id: 'b4', cat: 'bond', answer: 98.56, en: { q: 'A 7% bond settles on 12 June 2006, matures 31 December 2007, redeems at 100, uses 30/360 and pays semiannually. At an 8% yield, what is the price?', sol: '2ND BOND · SDT 6.1206 · CPN 7 · RDT 12.3107 · RV 100 · 2ND SET → 360 · 2/Y · YLD 8 · ↓ CPT PRI → 98.56' }, ar: { q: 'سند بقسيمة 7% تسويته في 12 يونيو 2006 ويستحق في 31 ديسمبر 2007 ويُسترد بـ 100، بأساس 30/360 وقسائم نصف سنوية. بعائد 8%، ما السعر؟', sol: '2ND BOND · SDT 6.1206 · CPN 7 · RDT 12.3107 · RV 100 · 2ND SET → 360 · 2/Y · YLD 8 · ↓ CPT PRI → 98.56' } },
+
+    { id: 'd1', cat: 'depr', answer: 9000, en: { q: 'Equipment costs 50,000, has a salvage value of 5,000 and a 5-year life, placed in service at the start of the year. Straight-line depreciation for year 1?', sol: '2ND DEPR · SL · LIF 5 · M01 1 · CST 50000 · SAL 5000 · YR 1 · ↓ DEP → 9,000.00\n(50,000 − 5,000) ÷ 5' }, ar: { q: 'معدات تكلفتها 50,000 وقيمتها التخريدية 5,000 وعمرها 5 سنوات، بدأ استخدامها في بداية السنة. ما إهلاك السنة الأولى بالقسط الثابت؟', sol: '2ND DEPR · SL · LIF 5 · M01 1 · CST 50000 · SAL 5000 · YR 1 · ↓ DEP → 9,000.00\n(50,000 − 5,000) ÷ 5' } },
+    { id: 'd2', cat: 'depr', answer: 15000, en: { q: 'Same asset. Sum-of-the-years\'-digits depreciation for year 1?', sol: '2ND DEPR · 2ND SET → SYD · LIF 5 · M01 1 · CST 50000 · SAL 5000 · YR 1 · ↓ DEP → 15,000.00\n45,000 × 5/15' }, ar: { q: 'الأصل نفسه. ما إهلاك السنة الأولى بطريقة مجموع أرقام السنوات؟', sol: '2ND DEPR · 2ND SET → SYD · LIF 5 · M01 1 · CST 50000 · SAL 5000 · YR 1 · ↓ DEP → 15,000.00\n45,000 × 5/15' } },
+    { id: 'd3', cat: 'depr', answer: 20000, en: { q: 'Same asset, 200% declining balance. Depreciation for year 1?', sol: '2ND DEPR · 2ND SET → DB · DB 200 · LIF 5 · M01 1 · CST 50000 · SAL 5000 · YR 1 · ↓ DEP → 20,000.00\n50,000 × 40%' }, ar: { q: 'الأصل نفسه بطريقة القسط المتناقص 200%. ما إهلاك السنة الأولى؟', sol: '2ND DEPR · 2ND SET → DB · DB 200 · LIF 5 · M01 1 · CST 50000 · SAL 5000 · YR 1 · ↓ DEP → 20,000.00\n50,000 × 40%' } },
+    { id: 'd4', cat: 'depr', answer: 19200, en: { q: 'Five-year MACRS property costing 100,000, half-year convention. Depreciation for year 3?', sol: '2ND DEPR · 2ND SET → DBX · DB 200 · LIF 5 · M01 7 (half year) · CST 100000 · SAL 0 · YR 3 · ↓ DEP → 19,200.00\nYear 3 is 19.20% of cost.' }, ar: { q: 'أصل من فئة الخمس سنوات بنظام MACRS بتكلفة 100,000 وباتفاق نصف السنة. ما إهلاك السنة الثالثة؟', sol: '2ND DEPR · 2ND SET → DBX · DB 200 · LIF 5 · M01 7 (نصف سنة) · CST 100000 · SAL 0 · YR 3 · ↓ DEP → 19,200.00\nالسنة الثالثة تساوي 19.20% من التكلفة.' } },
+
+    { id: 's1', cat: 'stat', answer: 18, en: { q: 'Find the mean of 12, 15, 18, 21, 24.', sol: '2ND DATA · X01 12 · X02 15 · X03 18 · X04 21 · X05 24 · 2ND STAT · 1-V · ↓ n = 5 · ↓ mean → 18.00' }, ar: { q: 'احسب متوسط الأعداد 12 و15 و18 و21 و24.', sol: '2ND DATA · X01 12 · X02 15 · X03 18 · X04 21 · X05 24 · 2ND STAT · 1-V · ↓ n = 5 · ↓ المتوسط → 18.00' } },
+    { id: 's2', cat: 'stat', answer: 4.74, en: { q: 'Find the sample standard deviation of the same five numbers.', sol: '2ND STAT · 1-V · ↓ ↓ Sx → 4.74\n√(Σ(x − 18)² ÷ 4)' }, ar: { q: 'احسب الانحراف المعياري للعينة لنفس الأعداد الخمسة.', sol: '2ND STAT · 1-V · ↓ ↓ Sx → 4.74\n√(Σ(x − 18)² ÷ 4)' } },
+    { id: 's3', cat: 'stat', answer: 4.24, en: { q: 'Find the population standard deviation of the same five numbers.', sol: '2ND STAT · 1-V · ↓ ↓ ↓ σx → 4.24\n√(Σ(x − 18)² ÷ 5)' }, ar: { q: 'احسب الانحراف المعياري للمجتمع لنفس الأعداد الخمسة.', sol: '2ND STAT · 1-V · ↓ ↓ ↓ σx → 4.24\n√(Σ(x − 18)² ÷ 5)' } },
+    { id: 's4', cat: 'stat', answer: 0.60, en: { q: 'A regression on X = 1, 2, 3, 4, 5 and Y = 2, 4, 5, 4, 5. What is the slope b?', sol: '2ND DATA · enter the five pairs · 2ND STAT · LIN · ↓ to b → 0.60 (and a = 2.20)' }, ar: { q: 'انحدار على X = 1 و2 و3 و4 و5 وY = 2 و4 و5 و4 و5. ما الميل b؟', sol: '2ND DATA · أدخل الأزواج الخمسة · 2ND STAT · LIN · ↓ إلى b → 0.60 (وa = 2.20)' } },
+
+    { id: 'o1', cat: 'other', answer: 9.38, en: { q: 'A nominal rate of 9% compounded monthly. What is the effective annual rate?', sol: '2ND ICONV · C/Y 12 · NOM 9 · ↑ EFF CPT → 9.38%' }, ar: { q: 'سعر اسمي 9% يتراكم شهرياً. ما السعر الفعلي السنوي؟', sol: '2ND ICONV · C/Y 12 · NOM 9 · ↑ EFF CPT → 9.38%' } },
+    { id: 'o2', cat: 'other', answer: 25, en: { q: 'A price rises from 80 to 100. What is the percent change?', sol: '2ND Δ% · OLD 80 · NEW 100 · ↓ CPT %CH → 25.00' }, ar: { q: 'ارتفع السعر من 80 إلى 100. ما نسبة التغير؟', sol: '2ND Δ% · OLD 80 · NEW 100 · ↓ CPT %CH → 25.00' } },
+    { id: 'o3', cat: 'other', answer: 25, en: { q: 'An item costs 60 and sells for 80. What is the profit margin on the selling price?', sol: '2ND PROFIT · CST 60 · SEL 80 · ↓ CPT MAR → 25.00' }, ar: { q: 'سلعة تكلفتها 60 وتباع بـ 80. ما هامش الربح من سعر البيع؟', sol: '2ND PROFIT · CST 60 · SEL 80 · ↓ CPT MAR → 25.00' } },
+    { id: 'o4', cat: 'other', answer: 1000, en: { q: 'Fixed costs are 12,000, variable cost is 8 a unit and the price is 20. What quantity breaks even?', sol: '2ND BRKEVN · FC 12000 · VC 8 · P 20 · PFT 0 · ↓ CPT Q → 1,000 units' }, ar: { q: 'التكاليف الثابتة 12,000 والتكلفة المتغيرة للوحدة 8 وسعر الوحدة 20. ما الكمية التي تحقق التعادل؟', sol: '2ND BRKEVN · FC 12000 · VC 8 · P 20 · PFT 0 · ↓ CPT Q → 1,000 وحدة' } }
+  ];
+  root.BA2PRACTICE = EX;
+})(typeof self !== 'undefined' ? self : this);
+
+/* Guided practice: press the highlighted key, step by step. */
+(function (root) {
+  var S = [
+    {
+      id: 'g1', cat: 'tvm', answer: -425.84,
+      en: { title: 'Monthly payment on a 75,000 loan', target: '-425.84', task: '30 years at 5.5% a year, paid monthly.' },
+      ar: { title: 'قسط شهري لقرض 75,000', target: '-425.84', task: '30 سنة بفائدة 5.5% سنوياً ودفع شهري.' },
+      steps: [
+        ['2ND', 'Second layer', 'الطبقة الثانية'],
+        ['FV', 'CLR TVM clears the five TVM keys', 'CLR TVM يمسح مفاتيح القيمة الزمنية'],
+        ['2ND', 'Second layer', 'الطبقة الثانية'],
+        ['IY', 'Open P/Y', 'افتح P/Y'],
+        ['D1', '12 payments a year', '12 دفعة في السنة'],
+        ['D2', '', ''],
+        ['ENTER', 'Store it', 'خزّنها'],
+        ['2ND', 'Second layer', 'الطبقة الثانية'],
+        ['CPT', 'QUIT back to the calculator', 'QUIT للعودة إلى الحاسبة'],
+        ['D3', '30 years', '30 سنة'],
+        ['D0', '', ''],
+        ['2ND', 'Second layer', 'الطبقة الثانية'],
+        ['N', 'xP/Y turns 30 years into 360 payments', 'xP/Y تحوّل 30 سنة إلى 360 دفعة'],
+        ['N', 'Store N', 'خزّن N'],
+        ['D5', 'Rate 5.5', 'الفائدة 5.5'],
+        ['DOT', '', ''],
+        ['D5', '', ''],
+        ['IY', 'Store I/Y', 'خزّن I/Y'],
+        ['D7', 'Loan 75,000', 'القرض 75,000'],
+        ['D5', '', ''],
+        ['D0', '', ''],
+        ['D0', '', ''],
+        ['D0', '', ''],
+        ['PV', 'Store PV', 'خزّن PV'],
+        ['CPT', 'Compute', 'احسب'],
+        ['PMT', 'The payment appears', 'تظهر الدفعة']
+      ]
+    },
+    {
+      id: 'g2', cat: 'tvm', answer: 81939.67,
+      en: { title: 'Saving 500 a month for 10 years', target: '81,939.67', task: '6% a year compounded monthly.' },
+      ar: { title: 'ادخار 500 شهرياً لمدة 10 سنوات', target: '81,939.67', task: 'بعائد 6% سنوياً يتراكم شهرياً.' },
+      steps: [
+        ['2ND', 'Second layer', 'الطبقة الثانية'],
+        ['FV', 'CLR TVM', 'امسح القيمة الزمنية'],
+        ['2ND', 'Second layer', 'الطبقة الثانية'],
+        ['IY', 'Open P/Y', 'افتح P/Y'],
+        ['D1', '12 payments a year', '12 دفعة في السنة'],
+        ['D2', '', ''],
+        ['ENTER', 'Store', 'خزّن'],
+        ['2ND', 'Second layer', 'الطبقة الثانية'],
+        ['CPT', 'QUIT', 'خروج'],
+        ['D1', '120 months', '120 شهراً'],
+        ['D2', '', ''],
+        ['D0', '', ''],
+        ['N', 'Store N', 'خزّن N'],
+        ['D6', 'Rate 6', 'الفائدة 6'],
+        ['IY', 'Store I/Y', 'خزّن I/Y'],
+        ['D0', 'Nothing saved today', 'لا يوجد مبلغ اليوم'],
+        ['PV', 'Store PV', 'خزّن PV'],
+        ['D5', 'Deposit 500', 'الإيداع 500'],
+        ['D0', '', ''],
+        ['D0', '', ''],
+        ['SIGN', 'It is money you pay out', 'مال يخرج منك'],
+        ['PMT', 'Store PMT', 'خزّن PMT'],
+        ['CPT', 'Compute', 'احسب'],
+        ['FV', 'The balance appears', 'يظهر الرصيد']
+      ]
+    },
+    {
+      id: 'g3', cat: 'cf', answer: 41.32,
+      en: { title: 'NPV of a project', target: '41.32', task: '-1,000 today, then 600 twice, at a 10% discount rate.' },
+      ar: { title: 'صافي القيمة الحالية لمشروع', target: '41.32', task: '-1,000 اليوم ثم 600 مرتين بمعدل خصم 10%.' },
+      steps: [
+        ['CF', 'Open the cash flow worksheet', 'افتح جدول التدفقات'],
+        ['2ND', 'Second layer', 'الطبقة الثانية'],
+        ['CEC', 'CLR WORK clears it', 'CLR WORK يمسحه'],
+        ['D1', 'Initial outlay 1,000', 'التدفق الابتدائي 1,000'],
+        ['D0', '', ''],
+        ['D0', '', ''],
+        ['D0', '', ''],
+        ['SIGN', 'Negative', 'سالب'],
+        ['ENTER', 'Store CFo', 'خزّن CFo'],
+        ['DOWN', 'C01', 'C01'],
+        ['D6', 'First inflow 600', 'أول تدفق داخل 600'],
+        ['D0', '', ''],
+        ['D0', '', ''],
+        ['ENTER', 'Store C01', 'خزّن C01'],
+        ['DOWN', 'F01', 'F01'],
+        ['DOWN', 'C02', 'C02'],
+        ['D6', 'Second inflow 600', 'ثاني تدفق 600'],
+        ['D0', '', ''],
+        ['D0', '', ''],
+        ['ENTER', 'Store C02', 'خزّن C02'],
+        ['NPV', 'Open NPV', 'افتح NPV'],
+        ['D1', 'Discount rate 10%', 'معدل الخصم 10%'],
+        ['D0', '', ''],
+        ['ENTER', 'Store I', 'خزّن I'],
+        ['DOWN', 'NPV line', 'سطر NPV'],
+        ['CPT', 'Compute', 'احسب']
+      ]
+    },
+    {
+      id: 'g4', cat: 'other', answer: 9.38,
+      en: { title: 'Effective rate from a nominal rate', target: '9.38', task: '9% a year compounded monthly.' },
+      ar: { title: 'السعر الفعلي من السعر الاسمي', target: '9.38', task: '9% سنوياً يتراكم شهرياً.' },
+      steps: [
+        ['2ND', 'Second layer', 'الطبقة الثانية'],
+        ['D2', 'Open ICONV', 'افتح ICONV'],
+        ['2ND', 'Second layer', 'الطبقة الثانية'],
+        ['CEC', 'CLR WORK', 'امسح'],
+        ['DOWN', 'EFF', 'EFF'],
+        ['DOWN', 'C/Y', 'C/Y'],
+        ['D1', '12 periods a year', '12 مرة في السنة'],
+        ['D2', '', ''],
+        ['ENTER', 'Store C/Y', 'خزّن C/Y'],
+        ['UP', 'Back to EFF', 'عد إلى EFF'],
+        ['UP', 'NOM', 'NOM'],
+        ['D9', 'Nominal 9%', 'الاسمي 9%'],
+        ['ENTER', 'Store NOM', 'خزّن NOM'],
+        ['DOWN', 'EFF line', 'سطر EFF'],
+        ['CPT', 'Compute the effective rate', 'احسب السعر الفعلي']
+      ]
+    },
+    {
+      id: 'g5', cat: 'other', answer: 25,
+      en: { title: 'Percent change', target: '25.00', task: 'A price moves from 80 to 100.' },
+      ar: { title: 'التغير النسبي', target: '25.00', task: 'سعر انتقل من 80 إلى 100.' },
+      steps: [
+        ['2ND', 'Second layer', 'الطبقة الثانية'],
+        ['D5', 'Open Δ%', 'افتح Δ%'],
+        ['2ND', 'Second layer', 'الطبقة الثانية'],
+        ['CEC', 'CLR WORK', 'امسح'],
+        ['D8', 'Old value 80', 'القيمة القديمة 80'],
+        ['D0', '', ''],
+        ['ENTER', 'Store OLD', 'خزّن OLD'],
+        ['DOWN', 'NEW', 'NEW'],
+        ['D1', 'New value 100', 'القيمة الجديدة 100'],
+        ['D0', '', ''],
+        ['D0', '', ''],
+        ['ENTER', 'Store NEW', 'خزّن NEW'],
+        ['DOWN', '%CH', '%CH'],
+        ['CPT', 'Compute the change', 'احسب التغير']
+      ]
+    }
+  ];
+  root.BA2SCEN = S;
+})(typeof self !== 'undefined' ? self : this);
+
+/* practice.fr.js */
+/* French text for the practice exercises (added onto BA2PRACTICE). */
+(function (root) {
+  var P = root.BA2PRACTICE;
+  if (!P) return;
+  var F = {
+    t1: { q: 'Vous déposez 10 000 aujourd’hui à 8 % par an. Quel est le solde après 5 ans ?', sol: '2ND CLR TVM · 5 N · 8 I/Y · 10000 +|− PV · 0 PMT · CPT FV → 14 693,28\nFV = 10 000 × 1,08^5' },
+    t2: { q: 'Vous aurez besoin de 25 000 dans 7 ans et pouvez gagner 6 % par an. Combien devez-vous placer aujourd’hui ?', sol: '2ND CLR TVM · 7 N · 6 I/Y · 0 PMT · 25000 FV · CPT PV → −16 626,43\nPV = 25 000 ÷ 1,06^7' },
+    t3: { q: 'Un crédit immobilier de 200 000 à 5,25 % par an sur 30 ans, mensualités. Quelle est la mensualité ?', sol: '2ND CLR TVM · 2ND P/Y 12 ENTER · 2ND QUIT · 360 N · 5.25 I/Y · 200000 PV · 0 FV · CPT PMT → −1 104,41' },
+    t4: { q: 'À 7 % par an, combien d’années faut-il pour qu’une somme double ?', sol: '2ND CLR TVM · 1000 +|− PV · 2000 FV · 7 I/Y · 0 PMT · CPT N → 10,24 ans\nN = ln(2) ÷ ln(1,07)' },
+    t5: { q: 'Un placement de 5 000 devient 8 000 en 6 ans. Quel taux annuel a-t-il rapporté ?', sol: '2ND CLR TVM · 6 N · 5000 +|− PV · 8000 FV · 0 PMT · CPT I/Y → 8,15 %\nI/Y = (8 000 ÷ 5 000)^(1/6) − 1' },
+    t6: { q: 'Vous épargnez 500 à la fin de chaque mois pendant 10 ans à 6 % par an capitalisé mensuellement. Que posséderez-vous ?', sol: '2ND CLR TVM · 2ND P/Y 12 ENTER · 2ND QUIT · 120 N · 6 I/Y · 0 PV · 500 +|− PMT · CPT FV → 81 939,67' },
+    t7: { q: 'Une rente verse 2 000 à la fin de chaque année pendant 15 ans. À 9 % d’actualisation, que vaut-elle aujourd’hui ?', sol: '2ND CLR TVM · 15 N · 9 I/Y · 2000 PMT · 0 FV · CPT PV → −16 121,38' },
+    t8: { q: 'Les mêmes 2 000 par an pendant 15 ans, mais versés en début d’année. Que valent-ils aujourd’hui à 9 % ?', sol: '2ND CLR TVM · 2ND BGN · 2ND SET (BGN s’affiche) · 2ND QUIT · 15 N · 9 I/Y · 2000 PMT · CPT PV → −17 572,30' },
+    t9: { q: 'Vous voulez 100 000 dans 8 ans et pouvez gagner 7 % par an capitalisé mensuellement. Quel versement mensuel faut-il ?', sol: '2ND CLR TVM · 2ND P/Y 12 ENTER · 2ND QUIT · 96 N · 7 I/Y · 0 PV · 100000 FV · CPT PMT → −780,04' },
+    t10: { q: 'Une voiture coûte 45 000, financée sur 5 ans à 4,9 % par an avec des mensualités. Quelle est la mensualité ?', sol: '2ND CLR TVM · 2ND P/Y 12 ENTER · 2ND QUIT · 60 N · 4.9 I/Y · 45000 PV · 0 FV · CPT PMT → −847,15' },
+    c1: { q: 'Un projet coûte 1 000 aujourd’hui et rapporte 400 par an pendant 3 ans. À 10 % de coût du capital, quelle est la VAN ?', sol: 'CF · 2ND CLR WORK · 1000 +|− ENTER · ↓ 400 ENTER · ↓ 3 ENTER · NPV · 10 ENTER · ↓ · CPT → −5,26' },
+    c2: { q: 'Même projet : −1 000 puis 400 par an pendant 3 ans. Quel est le TRI ?', sol: 'CF · 2ND CLR WORK · 1000 +|− ENTER · ↓ 400 ENTER · ↓ 3 ENTER · IRR · CPT → 9,70 %' },
+    c3: { q: 'Une machine coûte 50 000 et fait économiser 15 000 par an pendant 5 ans. À 12 %, quelle est la VAN ?', sol: 'CF · 2ND CLR WORK · 50000 +|− ENTER · ↓ 15000 ENTER · ↓ 5 ENTER · NPV · 12 ENTER · ↓ · CPT → 4 071,64' },
+    c4: { q: 'Même machine : −50 000 puis 15 000 par an pendant 5 ans. Quel est le TRI ?', sol: 'CF · 2ND CLR WORK · 50000 +|− ENTER · ↓ 15000 ENTER · ↓ 5 ENTER · IRR · CPT → 15,24 %' },
+    c5: { q: 'Une société paie 7 000 une machine et attend 3 000 en année 1, 5 000 par an de l’année 2 à 5, et 4 000 en année 6. À 20 %, quelle est la VAN ?', sol: 'CF · 2ND CLR WORK · 7000 +|− ENTER · ↓ 3000 ENTER · ↓ 1 ENTER · ↓ 5000 ENTER · ↓ 4 ENTER · ↓ 4000 ENTER · ↓ 1 ENTER · NPV · 20 ENTER · ↓ · CPT → 7 625,99' },
+    c6: { q: 'Les mêmes flux. Quel est le TRI ?', sol: 'CF (flux déjà saisis) · IRR · CPT → 55,63 %' },
+    a1: { q: 'Un prêt de 120 000 à 6,125 % par an sur 30 ans, mensualités. Quelle est la mensualité ?', sol: '2ND CLR TVM · 2ND P/Y 12 ENTER · 2ND QUIT · 360 N · 6.125 I/Y · 120000 PV · CPT PMT → −729,13' },
+    a2: { q: 'Même prêt. Quel est le solde restant après les 12 premiers paiements ?', sol: 'AMORT · P1 = 1 · ↓ P2 = 12 · ↓ BAL → 118 560,47' },
+    a3: { q: 'Même prêt. Combien d’intérêts sont payés sur les 12 premiers paiements ?', sol: 'AMORT · P1 = 1 · ↓ P2 = 12 · ↓ ↓ ↓ INT → −7 310,02' },
+    a4: { q: 'Même prêt. Quelle part du capital est remboursée sur les 12 premiers paiements ?', sol: 'AMORT · P1 = 1 · ↓ P2 = 12 · ↓ ↓ PRN → −1 439,54' },
+    b1: { q: 'Une obligation à 5 % semestrielle arrive à échéance dans 8 ans, le rendement est de 6 %. Le règlement tombe un jour de coupon. Quel est le prix propre pour 100 de nominal ?', sol: '2ND BOND · SDT 1.0120 · CPN 5 · RDT 1.0128 · RV 100 · ACT · 2/Y · YLD 6 · ↓ CPT PRI → 93,72' },
+    b2: { q: 'Une obligation à 7 % semestrielle arrive à échéance dans 10 ans. À 5 % de rendement, quel est le prix pour 100 de nominal ?', sol: '2ND BOND · SDT 1.0120 · CPN 7 · RDT 1.0130 · RV 100 · ACT · 2/Y · YLD 5 · ↓ CPT PRI → 115,59' },
+    b3: { q: 'Une obligation à 4 % semestrielle à échéance 6 ans se traite à 95. Quel est le rendement à l’échéance ?', sol: '2ND BOND · SDT 1.0120 · CPN 4 · RDT 1.0126 · RV 100 · ACT · 2/Y · PRI 95 · ↑ CPT YLD → 4,97 %' },
+    b4: { q: 'Une obligation à 7 % se règle le 12 juin 2006, échoit le 31 décembre 2007, est remboursée à 100, sur base 30/360 et coupons semestriels. À 8 % de rendement, quel est le prix ?', sol: '2ND BOND · SDT 6.1206 · CPN 7 · RDT 12.3107 · RV 100 · 2ND SET → 360 · 2/Y · YLD 8 · ↓ CPT PRI → 98,56' },
+    d1: { q: 'Un équipement coûte 50 000, a une valeur résiduelle de 5 000 et une durée de 5 ans, mis en service au début de l’année. Amortissement linéaire de l’année 1 ?', sol: '2ND DEPR · SL · LIF 5 · M01 1 · CST 50000 · SAL 5000 · YR 1 · ↓ DEP → 9 000,00\n(50 000 − 5 000) ÷ 5' },
+    d2: { q: 'Même actif. Amortissement de l’année 1 par la méthode des chiffres cumulés ?', sol: '2ND DEPR · 2ND SET → SYD · LIF 5 · M01 1 · CST 50000 · SAL 5000 · YR 1 · ↓ DEP → 15 000,00\n45 000 × 5/15' },
+    d3: { q: 'Même actif, amortissement dégressif à 200 %. Amortissement de l’année 1 ?', sol: '2ND DEPR · 2ND SET → DB · DB 200 · LIF 5 · M01 1 · CST 50000 · SAL 5000 · YR 1 · ↓ DEP → 20 000,00\n50 000 × 40 %' },
+    d4: { q: 'Un actif MACRS de 5 ans coûtant 100 000, convention de demi-année. Amortissement de l’année 3 ?', sol: '2ND DEPR · 2ND SET → DBX · DB 200 · LIF 5 · M01 7 (demi-année) · CST 100000 · SAL 0 · YR 3 · ↓ DEP → 19 200,00\nL’année 3 représente 19,20 % du coût.' },
+    s1: { q: 'Trouvez la moyenne de 12, 15, 18, 21, 24.', sol: '2ND DATA · X01 12 · X02 15 · X03 18 · X04 21 · X05 24 · 2ND STAT · 1-V · ↓ n = 5 · ↓ moyenne → 18,00' },
+    s2: { q: 'Trouvez l’écart-type de l’échantillon pour ces cinq nombres.', sol: '2ND STAT · 1-V · ↓ ↓ Sx → 4,74\n√(Σ(x − 18)² ÷ 4)' },
+    s3: { q: 'Trouvez l’écart-type de la population pour ces cinq nombres.', sol: '2ND STAT · 1-V · ↓ ↓ ↓ σx → 4,24\n√(Σ(x − 18)² ÷ 5)' },
+    s4: { q: 'Une régression sur X = 1, 2, 3, 4, 5 et Y = 2, 4, 5, 4, 5. Quelle est la pente b ?', sol: '2ND DATA · saisissez les cinq couples · 2ND STAT · LIN · ↓ jusqu’à b → 0,60 (et a = 2,20)' },
+    o1: { q: 'Un taux nominal de 9 % capitalisé mensuellement. Quel est le taux annuel effectif ?', sol: '2ND ICONV · C/Y 12 · NOM 9 · ↑ EFF CPT → 9,38 %' },
+    o2: { q: 'Un prix passe de 80 à 100. Quelle est la variation en pourcentage ?', sol: '2ND Δ% · OLD 80 · NEW 100 · ↓ CPT %CH → 25,00' },
+    o3: { q: 'Un article coûte 60 et se vend 80. Quelle est la marge sur le prix de vente ?', sol: '2ND PROFIT · CST 60 · SEL 80 · ↓ CPT MAR → 25,00' },
+    o4: { q: 'Les coûts fixes sont de 12 000, le coût variable de 8 par unité et le prix de 20. Quelle quantité atteint le seuil de rentabilité ?', sol: '2ND BRKEVN · FC 12000 · VC 8 · P 20 · PFT 0 · ↓ CPT Q → 1 000 unités' }
+  };
+  for (var k in F) { for (var i = 0; i < P.length; i++) { if (P[i].id === k) P[i].fr = F[k]; } }
+})(typeof self !== 'undefined' ? self : this);
+
+/* scen.fr.js */
+/* French text for the guided practice scenarios (added onto BA2SCEN). */
+(function (root) {
+  var S = root.BA2SCEN;
+  if (!S) return;
+  var T = {
+    g1: { title: 'Mensualité d’un prêt de 75 000', task: '75 000 à 5,5 % sur 30 ans, mensualités.' },
+    g2: { title: 'Épargner 500 par mois pendant 10 ans', task: '6 % par an capitalisé mensuellement, 500 versés chaque mois.' },
+    g3: { title: 'VAN d’un projet', task: '−1 000 aujourd’hui puis 600 deux fois, à 10 % d’actualisation.' },
+    g4: { title: 'Taux effectif à partir d’un taux nominal', task: '9 % par an capitalisé mensuellement.' },
+    g5: { title: 'Variation en pourcentage', task: 'Un prix passe de 80 à 100.' }
+  };
+  var D = {
+    'Second layer': 'Deuxième couche',
+    'CLR TVM clears the five TVM keys': 'CLR TVM efface les cinq touches TVM',
+    'Open P/Y': 'Ouvrir P/Y',
+    '12 payments a year': '12 paiements par an',
+    'Store it': 'Enregistrer',
+    'QUIT back to the calculator': 'QUIT revient à la calculatrice',
+    '30 years': '30 ans',
+    'xP/Y turns 30 years into 360 payments': 'xP/Y transforme 30 ans en 360 paiements',
+    'Store N': 'Enregistrer N',
+    'Rate 5.5': 'Taux 5,5',
+    'Store I/Y': 'Enregistrer I/Y',
+    'Loan 75,000': 'Prêt 75 000',
+    'Store PV': 'Enregistrer PV',
+    'Compute': 'Calculer',
+    'The payment appears': 'La mensualité s’affiche',
+    'CLR TVM': 'CLR TVM',
+    'Store': 'Enregistrer',
+    'QUIT': 'QUIT',
+    '120 months': '120 mois',
+    'Rate 6': 'Taux 6',
+    'Nothing saved today': 'Rien d’épargné aujourd’hui',
+    'Deposit 500': 'Versement 500',
+    'It is money you pay out': 'C’est de l’argent que vous versez',
+    'Store PMT': 'Enregistrer PMT',
+    'The balance appears': 'Le solde s’affiche',
+    'Open the cash flow worksheet': 'Ouvrir la feuille des flux',
+    'CLR WORK clears it': 'CLR WORK l’efface',
+    'Initial outlay 1,000': 'Sortie initiale 1 000',
+    'Negative': 'Négatif',
+    'Store CFo': 'Enregistrer CFo',
+    'C01': 'C01',
+    'First inflow 600': 'Première entrée 600',
+    'Store C01': 'Enregistrer C01',
+    'F01': 'F01',
+    'C02': 'C02',
+    'Second inflow 600': 'Deuxième entrée 600',
+    'Store C02': 'Enregistrer C02',
+    'Open NPV': 'Ouvrir NPV',
+    'Discount rate 10%': 'Taux d’actualisation 10 %',
+    'Store I': 'Enregistrer I',
+    'NPV line': 'Ligne NPV',
+    'Open ICONV': 'Ouvrir ICONV',
+    'CLR WORK': 'CLR WORK',
+    'EFF': 'EFF',
+    'C/Y': 'C/Y',
+    '12 periods a year': '12 périodes par an',
+    'Store C/Y': 'Enregistrer C/Y',
+    'Back to EFF': 'Retour à EFF',
+    'NOM': 'NOM',
+    'Nominal 9%': 'Nominal 9 %',
+    'Store NOM': 'Enregistrer NOM',
+    'EFF line': 'Ligne EFF',
+    'Compute the effective rate': 'Calculer le taux effectif',
+    'Open Δ%': 'Ouvrir Δ%',
+    'Old value 80': 'Ancienne valeur 80',
+    'Store OLD': 'Enregistrer OLD',
+    'NEW': 'NEW',
+    'New value 100': 'Nouvelle valeur 100',
+    'Store NEW': 'Enregistrer NEW',
+    '%CH': '%CH',
+    'Compute the change': 'Calculer la variation'
+  };
+  S.forEach(function (s) {
+    if (T[s.id]) s.fr = { title: T[s.id].title, target: s.en.target, task: T[s.id].task };
+    (s.steps || []).forEach(function (st) {
+      if (st.length < 4) {
+        var l = st[1] || '';
+        st[3] = l ? (D[l] !== undefined ? D[l] : l) : '';
+      }
+    });
+  });
+})(typeof self !== 'undefined' ? self : this);
+
+/* explain.js */
+/* Live explanation of the current calculation: inputs, formula, steps, result. */
+(function (root) {
+  'use strict';
+  var E = root.BA2;
+
+  function build(calc, lang) {
+    var ar = lang === 'ar';
+    var fr = lang === 'fr';
+    var f = function (x) {
+      if (typeof x !== 'number') return String(x);
+      if (x !== 0 && Math.abs(x) < 0.01) return x.toFixed(6);
+      return calc.fmt(x);
+    };
+    var L = function (en, a, f) { return ar ? a : (fr && f ? f : en); };
+    var op = calc.lastOp || null;
+    var type = op ? op.type : (calc.ws || null);
+    var out = { title: '', state: 'ready', rows: [], formula: '', steps: '', result: '' };
+    var T = {
+      TVM: L('Time value of money', 'القيمة الزمنية للنقود', 'Valeur temps'),
+      NPV: 'NPV', IRR: 'IRR', BOND: L('Bond', 'السند', 'Obligation'), DEPR: L('Depreciation', 'الإهلاك', 'Dépréciation'),
+      STAT: L('Statistics', 'الإحصاء', 'Statistiques'), AMORT: L('Amortization', 'الاستهلاك', 'Amortissement'),
+      ICONV: L('Interest conversion', 'تحويل الفائدة', 'Conversion de taux'), PCT: L('Percent change', 'التغير النسبي', 'Variation en %'),
+      PROFIT: L('Profit margin', 'هامش الربح', 'Marge'), BRKEVN: L('Breakeven', 'نقطة التعادل', 'Seuil de rentabilité')
+    };
+    if (!type) return null;
+    var keyName = op && op.key && op.key !== type ? op.key : '';
+    out.title = (T[type] || type) + (keyName ? ' — ' + keyName : '');
+    var missing = false;
+
+    function row(k, v) { out.rows.push([k, v]); }
+
+    if (type === 'TVM') {
+      var i = E.periodicRate(calc.IY, calc.PY, calc.CY);
+      var g = calc.bgn ? 1 + i : 1;
+      row('N', f(calc.N)); row('I/Y', f(calc.IY) + '%');
+      row('P/Y', f(calc.PY)); row('C/Y', f(calc.CY));
+      row('PV', f(calc.PV)); row('PMT', f(calc.PMT)); row('FV', f(calc.FV));
+      row(L('Timing', 'التوقيت', 'Moment'), calc.bgn ? 'BGN' : 'END');
+      missing = (calc.N === 0 || (calc.IY === 0 && calc.PV === 0 && calc.PMT === 0));
+      var key = op ? op.key : 'PMT';
+      var pow = Math.pow(1 + i, calc.N);
+      if (key === 'PMT') {
+        out.formula = 'i = I/Y ÷ 100 ÷ C/Y = ' + f(calc.IY) + ' ÷ 100 ÷ ' + f(calc.CY) + ' = ' + f(i) + '\nPMT = −(PV·(1+i)^N + FV)·i ÷ ((1+i)^N − 1)' + (calc.bgn ? ' ÷ (1+i)' : '');
+        out.steps = '(1+i)^N = ' + f(pow) + '\nPV·(1+i)^N = ' + f(calc.PV * pow) + '\nPV·(1+i)^N + FV = ' + f(calc.PV * pow + calc.FV) + '\n((1+i)^N − 1) = ' + f(pow - 1) + (calc.bgn ? '\n× (1+i) = ' + f((pow - 1) * (1 + i)) : '') + '\nPMT = ' + f(calc.PMT);
+      } else if (key === 'FV') {
+        out.formula = 'FV = −[PV·(1+i)^N + PMT·(1+i·k)·((1+i)^N − 1) ÷ i]';
+        out.steps = '(1+i)^N = ' + f(pow) + '\nPV·(1+i)^N = ' + f(calc.PV * pow) + '\nPMT term = ' + f(calc.PMT * g * (pow - 1) / i) + '\nFV = ' + f(calc.FV);
+      } else if (key === 'PV') {
+        out.formula = 'PV = −[FV + PMT·(1+i·k)·((1+i)^N − 1) ÷ i] ÷ (1+i)^N';
+        out.steps = '(1+i)^N = ' + f(pow) + '\nPMT term = ' + f(calc.PMT * g * (pow - 1) / i) + '\nFV + PMT term = ' + f(calc.FV + calc.PMT * g * (pow - 1) / i) + '\nPV = ' + f(calc.PV);
+      } else if (key === 'N') {
+        out.formula = 'N = ln((PMT·(1+i·k) ÷ i − FV) ÷ (PV + PMT·(1+i·k) ÷ i)) ÷ ln(1+i)';
+        out.steps = 'i = ' + f(i) + '\n(1+i)^N = ' + f(pow) + '\nN = ' + f(calc.N);
+      } else {
+        out.formula = 'Solve i in: PV·(1+i)^N + PMT·(1+i·k)·((1+i)^N − 1) ÷ i + FV = 0';
+        out.steps = 'i = ' + f(i) + ' per period\nI/Y = ((1+i)^(P/Y ÷ C/Y) − 1) × C/Y × 100 = ' + f(calc.IY);
+      }
+      out.result = f(calc[key]);
+    } else if (type === 'NPV' || type === 'IRR') {
+      var rate = calc.npvI / 100;
+      var flows = [{ c: calc.cf0 }].concat(calc.flows.filter(function (x) { return x.used; }));
+      row('CFo', f(calc.cf0));
+      var t = 0, sum = calc.cf0, lines = 't=0: ' + f(calc.cf0) + ' ÷ 1 = ' + f(calc.cf0);
+      for (var j = 1; j < flows.length; j++) {
+        for (var k = 0; k < (flows[j].f || 1); k++) {
+          t++;
+          var disc = flows[j].c / Math.pow(1 + rate, t);
+          sum += disc;
+          lines += '\nt=' + t + ': ' + f(flows[j].c) + ' ÷ (1+' + f(rate) + ')^' + t + ' = ' + f(disc);
+        }
+      }
+      for (var q = 1; q < flows.length; q++) row('C' + (q < 10 ? '0' + q : q) + ' ×' + (flows[q].f || 1), f(flows[q].c));
+      row('I', f(calc.npvI) + '%');
+      missing = flows.length < 2;
+      if (type === 'NPV') {
+        out.formula = 'NPV = CFo + Σ CFt ÷ (1+i)^t ,  i = I ÷ 100 = ' + f(rate);
+        out.steps = lines + '\nNPV = ' + f(sum);
+        out.result = f(calc.npvVal);
+      } else {
+        var r = calc.irrVal / 100;
+        out.formula = 'IRR solves: CFo + Σ CFt ÷ (1+IRR)^t = 0';
+        out.steps = 'IRR = ' + f(calc.irrVal) + '%\n' + L('Check: NPV at', 'التحقق: NPV عند', 'Vérification : VAN à') + ' ' + f(calc.irrVal) + '% = ' + f(E.npv(r, flows));
+        out.result = f(calc.irrVal) + '%';
+      }
+    } else if (type === 'BOND') {
+      var b = calc.bond;
+      row('SDT', E.dateLabel(b.sdt, calc.dateFmt === 'EUR'));
+      row('CPN', f(b.cpn) + '%'); row('RDT', E.dateLabel(b.rdt, calc.dateFmt === 'EUR'));
+      row('RV', f(b.rv)); row('DCT', b.dayCount); row('FRQ', b.freq === 2 ? '2/Y' : '1/Y');
+      row('YLD', f(b.yld) + '%'); row('PRI', f(b.pri));
+      missing = b.cpn === 0 || !b.rdt;
+      var bp = null;
+      try { bp = E.bondPrice({ sdt: b.sdt, cpn: b.cpn, rdt: b.rdt, rv: b.rv, dayCount: b.dayCount, freq: b.freq, yld: b.yld }); } catch (e) { bp = null; }
+      if (bp) {
+        row('AI', f(bp.ai)); row(L('Coupons left', 'القسائم المتبقية', 'Coupons restants'), String(bp.N));
+        out.formula = 'PRI = RV ÷ (1+Y/M)^(N−1+DSC/E) + Σ C ÷ (1+Y/M)^(k−1+DSC/E) − AI\nAI = 100·(CPN/M)·(A/E)';
+        out.steps = 'M = ' + bp.N + ' ' + L('coupons left', 'قسيمة متبقية', 'coupons restants') + ', E = ' + bp.E + ' ' + L('days', 'يوماً', 'jours') + ', A = ' + bp.A + ', DSC = ' + bp.DSC + '\nAI = 100 × (' + f(b.cpn) + ' ÷ 100 ÷ ' + b.freq + ') × (' + bp.A + ' ÷ ' + bp.E + ') = ' + f(bp.ai) + '\nPRI = ' + f(bp.price);
+        out.result = f(bp.price);
+      }
+    } else if (type === 'DEPR') {
+      var d = calc.depr;
+      row(L('Method', 'الطريقة', 'Méthode'), d.method); row('LIF', f(d.lif)); row('M01', f(d.m01));
+      row('CST', f(d.cst)); row('SAL', f(d.sal)); row('YR', f(d.yr));
+      missing = d.cst === 0;
+      var dv = E.depreciation({ method: d.method, db: d.db, lif: d.lif, m01: d.m01, cst: d.cst, sal: d.sal, yr: d.yr });
+      row('DEP', f(dv.dep)); row('RBV', f(dv.rbv)); row('RDV', f(dv.rdv));
+      var f1 = (13 - d.m01) / 12;
+      out.formula = d.method === 'SL' ? 'DEP = (CST − SAL) ÷ LIF  (first year × (13 − M01) ÷ 12)' :
+        d.method === 'SYD' ? 'DEP = (CST − SAL) × years left ÷ sum of years left' :
+        'DEP = RBV × (DB% ÷ 100) ÷ LIF' + (d.method === 'DBX' ? L(', switching to SL when SL is larger', ', ويتحول إلى القسط الثابت عندما يصبح أكبر', ', bascule en linéaire quand il devient plus grand') : '');
+      out.steps = L('First-year fraction', 'نسبة السنة الأولى', 'Fraction de la première année') + ' = (13 − ' + f(d.m01) + ') ÷ 12 = ' + f(f1) + '\n' + L('Depreciation year', 'إهلاك السنة', 'Amortissement année') + ' ' + Math.round(d.yr) + ' = ' + f(dv.dep) + '\n' + L('Book value left', 'القيمة الدفترية المتبقية', 'Valeur nette restante') + ' = ' + f(dv.rbv);
+      out.result = f(dv.dep);
+    } else if (type === 'STAT') {
+      var st = calc.stats();
+      row('n', f(st.n)); row(L('Mean of X', 'متوسط X', 'Moyenne de X'), f(st.xbar));
+      row('Sx', f(st.sx)); row('σx', f(st.sigx));
+      if (calc.statMethod !== '1-V') { row('a', f(st.a)); row('b', f(st.b)); row('r', f(st.r)); }
+      missing = st.n < 2;
+      out.formula = calc.statMethod === '1-V'
+        ? 'mean = Σx ÷ n\nSx = √(Σ(x − mean)² ÷ (n − 1))\nσx = √(Σ(x − mean)² ÷ n)'
+        : 'b = (nΣxy − ΣxΣy) ÷ (nΣx² − (Σx)²)\na = ȳ − b·x̄\nr = (nΣxy − ΣxΣy) ÷ √((nΣx² − (Σx)²)(nΣy² − (Σy)²))';
+      out.steps = 'Σx = ' + f(st.sumx) + '   Σx² = ' + f(st.sumx2) + '\nn = ' + f(st.n) + '\nmean = ' + f(st.xbar) + '\nSx = ' + f(st.sx) + '   σx = ' + f(st.sigx) + (calc.statMethod !== '1-V' ? '\na = ' + f(st.a) + '   b = ' + f(st.b) + '   r = ' + f(st.r) : '');
+      out.result = f(st.xbar);
+    } else if (type === 'AMORT') {
+      var ai = E.periodicRate(calc.IY, calc.PY, calc.CY);
+      var av = calc.amortValues();
+      row('P1', f(calc.amort.p1)); row('P2', f(calc.amort.p2));
+      row('PV', f(calc.PV)); row('PMT', f(E.roundTo(calc.PMT, calc.dec))); row('i', f(ai));
+      row('BAL', f(av.bal)); row('PRN', f(av.prn)); row('INT', f(av.int));
+      missing = calc.PV === 0;
+      out.formula = L('Each payment: interest = balance × i (rounded), principal = PMT + interest, balance = balance + principal', 'كل دفعة: الفائدة = الرصيد × i (مقرّبة)، وأصل الدين = PMT + الفائدة، والرصيد = الرصيد + أصل الدين', 'À chaque paiement : intérêt = solde × i (arrondi), capital = PMT + intérêt, solde = solde + capital');
+      out.steps = L('Payments', 'الدفعات', 'Paiements') + ' ' + f(calc.amort.p1) + ' – ' + f(calc.amort.p2) + ' , i = ' + f(ai) + '\n' + L('Balance after', 'الرصيد بعد', 'Solde après') + ' ' + f(calc.amort.p2) + ' = ' + f(av.bal) + '\n' + L('Principal in range', 'أصل الدين في المدى', 'Capital sur la période') + ' = ' + f(av.prn) + '\n' + L('Interest in range', 'الفائدة في المدى', 'Intérêts sur la période') + ' = ' + f(av.int);
+      out.result = f(av.bal);
+    } else if (type === 'ICONV') {
+      var cy = calc.iconv.cy || 1;
+      row('NOM', f(calc.iconv.nom) + '%'); row('EFF', f(calc.iconv.eff) + '%'); row('C/Y', f(cy));
+      out.formula = 'EFF = ((1 + NOM ÷ 100 ÷ C/Y)^C/Y − 1) × 100';
+      out.steps = 'NOM = ' + f(calc.iconv.nom) + '%, C/Y = ' + f(cy) + '\n(1 + ' + f(calc.iconv.nom / 100 / cy) + ')^' + f(cy) + ' = ' + f(Math.pow(1 + calc.iconv.nom / 100 / cy, cy)) + '\nEFF = ' + f(calc.iconv.eff) + '%';
+      out.result = f(calc.iconv.eff) + '%';
+    } else if (type === 'PCT') {
+      var p = calc.pct;
+      row('OLD', f(p.old)); row('NEW', f(p.nw)); row('%CH', f(p.ch)); row('#PD', f(p.pd));
+      out.formula = 'NEW = OLD × (1 + %CH ÷ 100)^#PD';
+      out.steps = 'OLD = ' + f(p.old) + ', NEW = ' + f(p.nw) + '\n(1 + ' + f(p.ch / 100) + ')^' + f(p.pd || 1) + ' = ' + f(Math.pow(1 + p.ch / 100, p.pd || 1)) + '\n%CH = ' + f(p.ch);
+      out.result = f(p.ch) + '%';
+    } else if (type === 'PROFIT') {
+      var pr = calc.profit;
+      row('CST', f(pr.cst)); row('SEL', f(pr.sel)); row('MAR', f(pr.mar) + '%');
+      out.formula = 'MAR = (SEL − CST) ÷ SEL × 100';
+      out.steps = '(' + f(pr.sel) + ' − ' + f(pr.cst) + ') ÷ ' + f(pr.sel) + ' × 100 = ' + f(pr.mar);
+      out.result = f(pr.mar) + '%';
+    } else if (type === 'BRKEVN') {
+      var bk = calc.brk;
+      row('FC', f(bk.fc)); row('VC', f(bk.vc)); row('P', f(bk.p)); row('PFT', f(bk.pft)); row('Q', f(bk.q));
+      out.formula = 'Q = (FC + PFT) ÷ (P − VC)';
+      out.steps = '(' + f(bk.fc) + ' + ' + f(bk.pft) + ') ÷ (' + f(bk.p) + ' − ' + f(bk.vc) + ') = ' + f(bk.q);
+      out.result = f(bk.q);
+    } else {
+      return null;
+    }
+    out.state = missing ? 'missing' : (calc.justComputed ? 'done' : 'ready');
+    return out;
+  }
+  root.BA2Explain = build;
+})(typeof self !== 'undefined' ? self : this);
+
+/* app.js */
+/* Interface: keypad, display, guide, practice, settings. */
+(function () {
+  'use strict';
+  var I18N = window.BA2I18N, GUIDE = window.BA2GUIDE, EX = window.BA2PRACTICE;
+  var calc = new window.BA2Calc.Calculator();
+  var KEYS = window.BA2Calc.KEYLIST;
+  var savedTheme = localStorage.getItem('ba2.theme');
+  if (savedTheme === 'dark') savedTheme = 'color';
+  var savedGloss = localStorage.getItem('ba2.gloss');
+  var state = {
+    lang: localStorage.getItem('ba2.lang') || 'ar',
+    glang: localStorage.getItem('ba2.glang') || localStorage.getItem('ba2.lang') || 'ar',
+    plang: localStorage.getItem('ba2.plang') || localStorage.getItem('ba2.lang') || 'ar',
+    theme: savedTheme || 'device',
+    gloss: savedGloss === null ? null : savedGloss === '1',
+    panel: null,
+    cat: 'all',
+    solved: JSON.parse(localStorage.getItem('ba2.solved') || '{}')
+  };
+  var SCEN = window.BA2SCEN || [];
+  var guided = { scen: null, step: 0 };
+  var AR_GLOSS = {
+    CPT: 'احسب', ENTER: 'إدخال', UP: 'أعلى', DOWN: 'أسفل', ON: 'تشغيل', '2ND': 'ثانية',
+    CF: 'تدفقات', NPV: 'صافي القيمة', IRR: 'عائد داخلي', RIGHT: 'حذف',
+    N: 'فترات', IY: 'فائدة', PV: 'قيمة حالية', PMT: 'دفعة', FV: 'قيمة مستقبلية',
+    PCT: 'نسبة', SQRT: 'جذر', SQR: 'مربع', RECIP: 'مقلوب', DIV: 'قسمة',
+    INV: 'عكس', LP: 'قوس', RP: 'قوس', POW: 'أس', MUL: 'ضرب', LN: 'لوغاريتم',
+    MINUS: 'طرح', STO: 'تخزين', PLUS: 'جمع', RCL: 'استدعاء', EQ: 'يساوي',
+    CEC: 'مسح', DOT: 'عشري', SIGN: 'إشارة'
+  };
+  var t = function (k) { return (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k; };
+  var gl = function () { return I18N[state.glang] ? state.glang : 'ar'; };
+  var pl = function () { return I18N[state.plang] ? state.plang : 'ar'; };
+  var ERRORS = {
+    1: { en: 'Error 1: overflow, or dividing by zero.', ar: 'خطأ 1: تجاوز الحد، أو قسمة على صفر.', fr: 'Erreur 1 : dépassement, ou division par zéro.' },
+    2: { en: 'Error 2: this number is not allowed here (square root of a negative, log of 0 or less).', ar: 'خطأ 2: هذا الرقم غير مسموح هنا (جذر عدد سالب، أو لوغاريتم صفر أو أقل).', fr: 'Erreur 2 : ce nombre n’est pas permis ici (racine d’un négatif, log de 0 ou moins).' },
+    4: { en: 'Error 4: that payment number is outside the range.', ar: 'خطأ 4: رقم الدفعة خارج المدى المسموح.', fr: 'Erreur 4 : ce numéro de paiement est hors plage.' },
+    5: { en: 'Error 5: no solution. Check the signs: money in is positive, money out is negative.', ar: 'خطأ 5: لا يوجد حل. راجع الإشارات: الداخل موجب والخارج سالب.', fr: 'Erreur 5 : pas de solution. Vérifiez les signes : entrées positives, sorties négatives.' },
+    6: { en: 'Error 6: the date is not valid.', ar: 'خطأ 6: التاريخ غير صحيح.', fr: 'Erreur 6 : la date n’est pas valide.' }
+  };
+  function effectiveGloss() {
+    if (state.gloss === null) return state.theme !== 'device';
+    return state.gloss;
+  }
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    renderKeypad();
+    renderPanels();
+  }
+  var fieldName = function (id) {
+    var m = I18N[state.lang].fields;
+    if (m[id]) return m[id];
+    if (/^C\d\d$/.test(id)) return (state.lang === 'ar' ? 'التدفق ' : 'Cash flow ') + id.slice(1);
+    if (/^F\d\d$/.test(id)) return (state.lang === 'ar' ? 'تكرار ' : 'Frequency ') + id.slice(1);
+    if (/^X\d\d$/.test(id)) return 'X' + id.slice(1);
+    if (/^Y\d\d$/.test(id)) return 'Y' + id.slice(1);
+    if (/^M\d$/.test(id)) return id;
+    return id;
+  };
+
+  function applyLang() {
+    var ar = state.lang === 'ar';
+    document.documentElement.lang = ar ? 'ar' : 'en';
+    document.documentElement.dir = ar ? 'rtl' : 'ltr';
+    document.body.dir = ar ? 'rtl' : 'ltr';
+    document.getElementById('langBtn').textContent = ar ? 'EN' : (state.lang === 'en' ? 'FR' : 'ع');
+    document.getElementById('brandSub').textContent = t('subtitle');
+    document.getElementById('menuBtn').setAttribute('aria-label', t('menu'));
+    document.getElementById('sig').innerHTML = ar ? 'مصنوع من أجل <b>كريم مكي</b>' : 'Made for <b>Karim Mekky</b>';
+    var tabs = document.getElementById('tabs');
+    if (tabs) {
+      tabs.innerHTML = '';
+      [['guided', t('guided')], ['guide', t('guide')], ['manual', t('manual')], ['practice', t('practice')], ['settings', t('settings')]].forEach(function (p) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip' + (state.panel === p[0] ? ' on' : '');
+        b.dataset.panel = p[0];
+        b.textContent = p[1];
+        tabs.appendChild(b);
+      });
+    }
+    renderKeypad();
+    renderPanels();
+    renderDisplay();
+  }
+
+  function renderKeypad() {
+    var pad = document.getElementById('keypad');
+    pad.innerHTML = '';
+    var glossOn = effectiveGloss();
+    KEYS.forEach(function (k) {
+      var b = document.createElement('button');
+      b.className = 'key';
+      b.type = 'button';
+      b.dataset.key = k.id;
+      if (k.span) b.dataset.span = k.span;
+      if (/^D\d$/.test(k.id) || k.id === 'DOT') b.classList.add('digit');
+      if (k.id === 'N' || k.id === 'IY' || k.id === 'PV' || k.id === 'PMT' || k.id === 'FV') b.classList.add('tvm');
+      if (k.id === 'CF' || k.id === 'NPV' || k.id === 'IRR') b.classList.add('cf');
+      if (k.id === 'PLUS' || k.id === 'MINUS' || k.id === 'MUL' || k.id === 'DIV' || k.id === 'POW') b.classList.add('op');
+      if (k.id === 'EQ') b.classList.add('eq');
+      if (k.id === '2ND') b.classList.add('second');
+      if (k.id === 'ON') b.classList.add('on');
+      if (k.id === 'SIGN') b.classList.add('sign');
+      var sec = k.sec ? '<span class="sec">' + k.sec + '</span>' : '';
+      var gloss = glossOn && AR_GLOSS[k.id] ? '<span class="ar">' + AR_GLOSS[k.id] + '</span>' : '';
+      b.innerHTML = sec + '<span class="lbl">' + k.label + '</span>' + gloss;
+      bindKey(b, k.id);
+      pad.appendChild(b);
+    });
+  }
+
+  var pressTimer = null, longFired = false;
+  function bindKey(el, id) {
+    el.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      el.classList.add('pressed');
+      longFired = false;
+      pressTimer = setTimeout(function () { longFired = true; showTip(id); }, 450);
+    });
+    var end = function () {
+      clearTimeout(pressTimer);
+      el.classList.remove('pressed');
+      if (!longFired) doPress(id);
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', function () { clearTimeout(pressTimer); el.classList.remove('pressed'); });
+    el.addEventListener('pointerleave', function () { clearTimeout(pressTimer); el.classList.remove('pressed'); });
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  }
+
+  function doPress(id) {
+    if (id !== 'ON' && !guidedKey(id)) return;
+    calc.press(id);
+    if (navigator.vibrate) navigator.vibrate(6);
+    renderDisplay();
+  }
+
+  function showTip(id) {
+    var g = GUIDE[id];
+    var tip = document.getElementById('tip');
+    if (!g) return;
+    var txt = g[gl()].n + ' — ' + g[gl()].d;
+    if (g.sec) txt += '  |  ' + g.sec[gl()].n + ': ' + g.sec[gl()].d;
+    tip.textContent = txt;
+    tip.classList.add('show');
+    clearTimeout(showTip.tm);
+    showTip.tm = setTimeout(function () { tip.classList.remove('show'); }, 4200);
+  }
+
+  function explainNow() {
+    if (!window.BA2Explain) return null;
+    try { return window.BA2Explain(calc, state.lang); } catch (e) { return null; }
+  }
+  function statusText() {
+    var ex = explainNow();
+    if (!ex) {
+      if (calc.ws) return (I18N[state.lang].wsNames[calc.ws] || calc.ws);
+      return '—';
+    }
+    var stKey = ex.state === 'done' ? 'stDone' : ex.state === 'missing' ? 'stMissing' : 'stReady';
+    return ex.title + ' · ' + t(stKey);
+  }
+
+  function renderDisplay() {
+    var d = calc.display();
+    var opEl = document.getElementById('opName');
+    if (opEl) opEl.textContent = statusText();
+    document.getElementById('ind').innerHTML = d.indicators.map(function (x) { return '<span>' + x + '</span>'; }).join('');
+    document.getElementById('label').textContent = d.label || '';
+    document.getElementById('value').textContent = d.text;
+    var sub = '';
+    if (d.ws) {
+      var wsName = (I18N[state.lang].wsNames[d.ws] || d.ws);
+      var fname = fieldName(d.field ? d.field.id : '');
+      sub = (fname === wsName ? wsName : fname + ' · ' + wsName) + ' (' + (d.fieldIndex + 1) + '/' + d.fieldCount + ')';
+    } else {
+      sub = t('pressTip');
+    }
+    var em = /^Error (\d)/.exec(d.text || '');
+    if (em && ERRORS[Number(em[1])]) sub = ERRORS[Number(em[1])][state.lang === 'ar' ? 'ar' : (state.lang === 'fr' ? 'fr' : 'en')];
+    document.getElementById('sub').textContent = sub;
+    if (state.panel === 'explain') renderPanels();
+  }
+
+  /* ---------- panels ---------- */
+  function renderPanels() {
+    var host = document.getElementById('panelHost');
+    host.innerHTML = '';
+    var pdir = (state.panel === 'guide') ? gl() : ((state.panel === 'guided' || state.panel === 'practice') ? pl() : state.lang);
+    host.setAttribute('dir', pdir === 'ar' ? 'rtl' : 'ltr');
+    host.setAttribute('lang', pdir);
+    if (state.panel === 'explain') host.appendChild(buildExplain());
+    else if (state.panel === 'manual') host.appendChild(buildManual());
+    else if (state.panel === 'guided') host.appendChild(buildGuided());
+    else if (state.panel === 'guide') host.appendChild(buildGuide());
+    else if (state.panel === 'practice') host.appendChild(buildPractice());
+    else if (state.panel === 'settings') host.appendChild(buildSettings());
+  }
+
+  function el(tag, cls, html) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (html !== undefined) e.innerHTML = html;
+    return e;
+  }
+
+  function clearNext() {
+    var els = document.querySelectorAll('.key.next');
+    for (var i = 0; i < els.length; i++) els[i].classList.remove('next');
+  }
+  function markNext() {
+    clearNext();
+    if (!guided.scen) return;
+    var st = guided.scen.steps[guided.step];
+    if (!st) return;
+    var el = document.querySelector('.key[data-key="' + st[0] + '"]');
+    if (el) el.classList.add('next');
+  }
+  function guidedKey(id) {
+    if (!guided.scen) return true;
+    var st = guided.scen.steps[guided.step];
+    if (!st) return true;
+    if (id === st[0]) {
+      guided.step++;
+      if (guided.step >= guided.scen.steps.length) {
+        guided.scen = null;
+        clearNext();
+        renderPanels();
+        return true;
+      }
+      renderPanels();
+      markNext();
+      return true;
+    }
+    var tip = document.getElementById('tip');
+    tip.textContent = t('needKey') + ' ' + st[0];
+    tip.classList.add('show');
+    clearTimeout(showTip.tm);
+    showTip.tm = setTimeout(function () { tip.classList.remove('show'); }, 1600);
+    return false;
+  }
+  var MANUAL_PAGES = [
+    ['TVM', 24], ['AMORT', 27], ['CF', 42], ['NPV/IRR', 44], ['BOND', 50], ['DEPR', 55],
+    ['STAT', 59], ['\u0394%', 63], ['ICONV', 66], ['DATE', 68], ['PROFIT', 70], ['BRKEVN', 71], ['MEM', 72], ['Formulas', 74]
+  ];
+  function buildManual() {
+    var p = el('section', 'panel open manual');
+    p.appendChild(el('h2', null, t('manual')));
+    p.appendChild(el('div', 'footnote', t('manualNote')));
+    var chips = el('div', 'chips');
+    var frame = document.createElement('iframe');
+    frame.className = 'pdfview';
+    frame.title = 'BA II Plus guidebook';
+    frame.src = 'baiiplus-guidebook.pdf#page=24&view=FitH';
+    MANUAL_PAGES.forEach(function (tp) {
+      var b = el('button', 'chip', tp[0] + ' \u00B7 p.' + tp[1]);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        frame.src = 'baiiplus-guidebook.pdf#page=' + tp[1] + '&view=FitH';
+      });
+      chips.appendChild(b);
+    });
+    p.appendChild(el('h3', null, t('manualTopics')));
+    p.appendChild(chips);
+    p.appendChild(frame);
+    var open = el('a', 'btn ghost', t('manualOpen'));
+    open.href = 'baiiplus-guidebook.pdf';
+    open.target = '_blank';
+    open.rel = 'noopener';
+    open.style.display = 'inline-block';
+    open.style.marginTop = '8px';
+    open.style.textDecoration = 'none';
+    p.appendChild(open);
+    return p;
+  }
+
+  function buildExplain() {
+    var p = el('section', 'panel open explain');
+    p.appendChild(el('h2', null, t('explainTitle')));
+    var ex = explainNow();
+    if (!ex) { p.appendChild(el('div', 'footnote', t('explainEmpty'))); return p; }
+    p.appendChild(el('div', 'progress', ex.title + ' · ' + t(ex.state === 'done' ? 'stDone' : ex.state === 'missing' ? 'stMissing' : 'stReady')));
+    if (ex.rows && ex.rows.length) {
+      p.appendChild(el('h3', null, t('secInputs')));
+      var tb = el('table');
+      ex.rows.forEach(function (r) {
+        var tr = document.createElement('tr');
+        var a = document.createElement('td'); a.textContent = r[0];
+        var b = document.createElement('td'); b.textContent = r[1]; b.setAttribute('dir', 'ltr');
+        tr.appendChild(a); tr.appendChild(b); tb.appendChild(tr);
+      });
+      p.appendChild(tb);
+    }
+    if (ex.formula) { p.appendChild(el('h3', null, t('secFormula'))); p.appendChild(el('div', 'fx', ex.formula)); }
+    if (ex.steps) { p.appendChild(el('h3', null, t('secSteps'))); p.appendChild(el('div', 'fx', ex.steps)); }
+    if (ex.result) {
+      p.appendChild(el('h3', null, t('secResult')));
+      var resEl = el('div', 'res', ex.result);
+      resEl.setAttribute('dir', 'ltr');
+      p.appendChild(resEl);
+    }
+    return p;
+  }
+
+  function buildGuided() {
+    var p = el('section', 'panel open');
+    p.appendChild(el('h2', null, t('guided')));
+    if (!guided.scen) {
+      p.appendChild(el('div', 'footnote', t('guidedHint')));
+      SCEN.forEach(function (sc) {
+        var card = el('div', 'ex');
+        card.appendChild(el('div', 'q', sc[pl()].title));
+        card.appendChild(el('div', 'meta', sc[pl()].task + ' · ' + t('target') + ': ' + sc[pl()].target));
+        var b = el('button', 'btn', t('start'));
+        b.type = 'button';
+        b.addEventListener('click', function () {
+          guided.scen = sc; guided.step = 0;
+          calc.press('CEC');
+          renderPanels(); markNext(); renderDisplay();
+          document.getElementById('keypad').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        card.appendChild(b);
+        p.appendChild(card);
+      });
+      return p;
+    }
+    var sc2 = guided.scen, step = guided.scen.steps[guided.step];
+    var card2 = el('div', 'ex');
+    card2.appendChild(el('div', 'q', sc2[pl()].title));
+    card2.appendChild(el('div', 'meta', sc2[pl()].task + ' · ' + t('target') + ': ' + sc2[pl()].target));
+    card2.appendChild(el('div', 'progress', t('step') + ' ' + (guided.step + 1) + ' / ' + sc2.steps.length));
+    var si = pl() === 'ar' ? 2 : (pl() === 'fr' ? 3 : 1);
+    if (step && step[si]) card2.appendChild(el('div', 'q', step[si]));
+    card2.appendChild(el('div', 'meta', t('pressKey') + ' ' + step[0]));
+    var stop = el('button', 'btn ghost', t('stop'));
+    stop.type = 'button';
+    stop.addEventListener('click', function () { guided.scen = null; clearNext(); renderPanels(); });
+    card2.appendChild(stop);
+    p.appendChild(card2);
+    return p;
+  }
+
+  function buildGuide() {
+    var p = el('section', 'panel open');
+    p.appendChild(el('h2', null, t('guide')));
+    var search = document.createElement('input');
+    search.type = 'text';
+    search.placeholder = t('search');
+    search.setAttribute('aria-label', t('search'));
+    p.appendChild(search);
+    var list = el('div', 'glist');
+    p.appendChild(list);
+    var draw = function () {
+      var q = search.value.trim().toLowerCase();
+      list.innerHTML = '';
+      KEYS.forEach(function (k) {
+        var g = GUIDE[k.id];
+        if (!g) return;
+        var gs = g[gl()], sec = g.sec ? g.sec[gl()] : null;
+        var fr0 = g.fr || { n: '', d: '', x: '' };
+        var hay = (g.en.n + ' ' + g.en.d + ' ' + g.en.x + ' ' + g.ar.n + ' ' + g.ar.d + ' ' + g.ar.x + ' ' + fr0.n + ' ' + fr0.d + ' ' + fr0.x + ' ' + (k.sec || '')).toLowerCase();
+        if (q && hay.indexOf(q) < 0) return;
+        var item = el('div', 'guide-item');
+        item.innerHTML = '<div class="gname">' + gs.n + '</div>' +
+          (sec ? '<div class="gsec">2ND → ' + sec.n + '</div>' : '') +
+          '<div class="gdesc">' + gs.d + '</div>' +
+          '<div class="gmore">' + (gs.x ? gs.x : '') + (sec ? '<br><b>2ND ' + sec.n + '</b> ' + sec.d + (sec.x ? ' ' + sec.x : '') : '') + '</div>';
+        item.addEventListener('click', function () { item.classList.toggle('open'); });
+        list.appendChild(item);
+      });
+    };
+    search.addEventListener('input', draw);
+    draw();
+    return p;
+  }
+
+  function buildPractice() {
+    var p = el('section', 'panel open');
+    p.appendChild(el('h2', null, t('practiceTitle')));
+    p.appendChild(el('div', 'footnote', t('practiceHint')));
+    var cats = [['all', t('catAll')], ['tvm', t('catTVM')], ['cf', t('catCF')], ['amort', t('catAMORT')], ['bond', t('catBOND')], ['depr', t('catDEPR')], ['stat', t('catSTAT')], ['other', t('catOther')]];
+    var chips = el('div', 'chips');
+    cats.forEach(function (c) {
+      var b = el('button', 'chip' + (state.cat === c[0] ? ' on' : ''), c[1]);
+      b.type = 'button';
+      b.addEventListener('click', function () { state.cat = c[0]; renderPanels(); });
+      chips.appendChild(b);
+    });
+    p.appendChild(chips);
+    var solvedCount = Object.keys(state.solved).length;
+    p.appendChild(el('div', 'footnote', solvedCount + ' / ' + EX.length + ' ' + t('done')));
+    EX.forEach(function (ex, i) {
+      if (state.cat !== 'all' && ex.cat !== state.cat) return;
+      var card = el('div', 'ex');
+      card.appendChild(el('div', 'meta', '#' + (i + 1) + ' · ' + t('cat' + ex.cat.toUpperCase())));
+      card.appendChild(el('div', 'q', ex[pl()].q));
+      var row = el('div', 'answer');
+      var inp = document.createElement('input');
+      inp.type = 'number';
+      inp.step = 'any';
+      inp.inputMode = 'decimal';
+      inp.placeholder = t('answerPh');
+      inp.setAttribute('aria-label', t('answerPh'));
+      var btn = el('button', 'btn', t('check'));
+      btn.type = 'button';
+      row.appendChild(inp); row.appendChild(btn);
+      card.appendChild(row);
+      var fb = el('div', 'fb');
+      card.appendChild(fb);
+      var sol = el('div', 'sol', ex[pl()].sol);
+      card.appendChild(sol);
+      var sbtn = el('button', 'btn ghost', t('showSolution'));
+      sbtn.type = 'button';
+      sbtn.style.marginTop = '8px';
+      sbtn.addEventListener('click', function () {
+        sol.classList.toggle('open');
+        sbtn.textContent = sol.classList.contains('open') ? t('hideSolution') : t('showSolution');
+      });
+      card.appendChild(sbtn);
+      if (state.solved[ex.id]) { fb.className = 'fb ok'; fb.textContent = t('correct'); }
+      var check = function () {
+        var v = parseFloat(inp.value);
+        if (isNaN(v)) { fb.className = 'fb no'; fb.textContent = t('wrong'); return; }
+        var tol = Math.max(0.02, Math.abs(ex.answer) * 0.001);
+        if (Math.abs(v - ex.answer) <= tol) {
+          fb.className = 'fb ok'; fb.textContent = t('correct');
+          state.solved[ex.id] = 1;
+          localStorage.setItem('ba2.solved', JSON.stringify(state.solved));
+        } else {
+          fb.className = 'fb no'; fb.textContent = t('wrong');
+        }
+      };
+      btn.addEventListener('click', check);
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+      p.appendChild(card);
+    });
+    return p;
+  }
+
+  function buildSettings() {
+    var p = el('section', 'panel open');
+    p.appendChild(el('h2', null, t('settingsTitle')));
+    var row = function (label, control) {
+      var r = el('div', 'row');
+      r.appendChild(el('label', null, label));
+      r.appendChild(control);
+      p.appendChild(r);
+    };
+    var sel = function (opts, value, onchange) {
+      var s = document.createElement('select');
+      opts.forEach(function (o) {
+        var op = document.createElement('option');
+        op.value = o[0]; op.textContent = o[1];
+        if (String(o[0]) === String(value)) op.selected = true;
+        s.appendChild(op);
+      });
+      s.addEventListener('change', function () { onchange(s.value); });
+      return s;
+    };
+    var LANGS = [['ar', 'العربية'], ['en', 'English'], ['fr', 'Français']];
+    row(t('language'), sel(LANGS, state.lang, function (v) { state.lang = v; localStorage.setItem('ba2.lang', v); applyLang(); }));
+    row(t('langGuide'), sel(LANGS, gl(), function (v) { state.glang = v; localStorage.setItem('ba2.glang', v); renderPanels(); }));
+    row(t('langPractice'), sel(LANGS, pl(), function (v) { state.plang = v; localStorage.setItem('ba2.plang', v); renderPanels(); }));
+    row(t('theme'), sel([['device', t('themeDevice')], ['color', t('themeColor')], ['light', t('light')]], state.theme, function (v) {
+      state.theme = v; localStorage.setItem('ba2.theme', v); applyTheme();
+    }));
+    var glossBox = document.createElement('input');
+    glossBox.type = 'checkbox';
+    glossBox.checked = effectiveGloss();
+    glossBox.style.width = '22px'; glossBox.style.height = '22px';
+    glossBox.addEventListener('change', function () {
+      state.gloss = glossBox.checked;
+      localStorage.setItem('ba2.gloss', glossBox.checked ? '1' : '0');
+      renderKeypad();
+    });
+    row(t('glossLabel'), glossBox);
+    var decOpts = []; for (var i = 0; i <= 9; i++) decOpts.push([i, String(i)]);
+    row(t('decimals'), sel(decOpts, calc.dec, function (v) { calc.dec = Number(v); renderDisplay(); }));
+    row(t('angle'), sel([['DEG', 'DEG'], ['RAD', 'RAD']], calc.angle, function (v) { calc.angle = v; }));
+    row(t('dateFormat'), sel([['US', 'MM-DD-YYYY'], ['EUR', 'DD-MM-YYYY']], calc.dateFmt, function (v) { calc.dateFmt = v; }));
+    row(t('separators'), sel([['US', '1,234.56'], ['EUR', '1.234,56']], calc.sepFmt, function (v) { calc.sepFmt = v; renderDisplay(); }));
+    row(t('calcMethod'), sel([['CHN', 'Chn'], ['AOS', 'AOS']], calc.calcMode, function (v) { calc.calcMode = v; renderDisplay(); }));
+    var cfa = el('button', 'btn', t('cfaQuick'));
+    cfa.type = 'button';
+    cfa.style.marginTop = '10px';
+    cfa.addEventListener('click', function () {
+      calc.dec = 4;
+      calc.calcMode = 'AOS';
+      calc.bgn = false;
+      calc.PY = 1;
+      calc.CY = 1;
+      renderPanels(); renderDisplay();
+    });
+    p.appendChild(cfa);
+    p.appendChild(el('div', 'footnote', t('cfaHint')));
+    var reset = el('button', 'btn ghost', t('resetAll'));
+    reset.type = 'button';
+    reset.style.marginTop = '10px';
+    reset.addEventListener('click', function () {
+      calc.reset(true);
+      calc.dec = 2; calc.calcMode = 'CHN'; calc.sepFmt = 'US'; calc.dateFmt = 'US'; calc.angle = 'DEG';
+      renderDisplay();
+    });
+    p.appendChild(reset);
+    p.appendChild(el('div', 'footnote', t('resetHint')));
+    p.appendChild(el('h3', null, t('about')));
+    p.appendChild(el('div', 'footnote', t('aboutText')));
+    return p;
+  }
+
+  /* ---------- wiring ---------- */
+  document.addEventListener('DOMContentLoaded', function () {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    document.getElementById('langBtn').addEventListener('click', function () {
+      state.lang = state.lang === 'ar' ? 'en' : (state.lang === 'en' ? 'fr' : 'ar');
+      localStorage.setItem('ba2.lang', state.lang);
+      applyLang();
+    });
+    document.getElementById('explainBtn').addEventListener('click', function () {
+      state.panel = state.panel === 'explain' ? null : 'explain';
+      renderPanels();
+      if (state.panel) document.getElementById('panelHost').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('menuBtn').addEventListener('click', function () {
+      state.panel = state.panel ? null : 'guide';
+      renderPanels();
+      if (state.panel) document.getElementById('panelHost').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('tabs').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-panel]');
+      if (!b) return;
+      state.panel = state.panel === b.dataset.panel ? null : b.dataset.panel;
+      renderPanels();
+      if (state.panel) document.getElementById('panelHost').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.addEventListener('keydown', function (e) {
+      var map = { '0': 'D0', '1': 'D1', '2': 'D2', '3': 'D3', '4': 'D4', '5': 'D5', '6': 'D6', '7': 'D7', '8': 'D8', '9': 'D9', '.': 'DOT', '+': 'PLUS', '-': 'MINUS', '*': 'MUL', '/': 'DIV', '=': 'EQ', 'Enter': 'EQ', 'Backspace': 'RIGHT', 'ArrowUp': 'UP', 'ArrowDown': 'DOWN', 'Escape': 'CPT' };
+      var tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'select') return;
+      if (map[e.key]) { e.preventDefault(); doPress(map[e.key]); }
+      else if (e.key === 'c' || e.key === 'C') doPress('CEC');
+    });
+    applyLang();
+  });
+})();
+
+</script>
+</body>
+</html>
