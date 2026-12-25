@@ -245,6 +245,35 @@ html[data-skin="pro"][data-theme="device"] .dots{color:#5b5954}
 html[data-skin="pro"][data-theme="device"] .sig{color:#4a4843}
 html[data-skin="pro"][data-theme="device"] .sig b{color:#2f2d2a}
 
+/* photo / solve-from-image */
+.statusbar #photoKey{background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:7px;min-width:30px;height:26px;font-size:13px;line-height:1;cursor:pointer;padding:0 6px}
+.statusbar #photoKey:active{background:rgba(242,193,78,.18)}
+html[data-theme="device"] .statusbar #photoKey{border-color:#f2c94c;color:#f2c94c}
+html[data-theme="device"] .statusbar #photoKey{min-width:22px;height:17px;font-size:10px;border-radius:5px;padding:0 4px}
+html[data-skin="pro"][data-theme="device"] .statusbar #photoKey{border-color:#5b5954;color:#3a3833}
+.photo-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.photo-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px}
+.photo-prev{margin:10px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#000}
+.photo-prev img{display:block;margin:0 auto;max-width:100%;max-height:38vh;width:auto;height:auto}
+.photo-notice{border:1px solid var(--gold);border-radius:10px;padding:8px 10px;font-size:12.5px;margin:8px 0;background:rgba(242,193,78,.10);line-height:1.55}
+.photo-err{border:1px solid #b4553f;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0;background:rgba(180,85,63,.12)}
+.photo-given{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:6px 0}
+.photo-given .k{color:var(--muted)}
+.photo-given .v{font-family:"DejaVu Sans Mono",ui-monospace,monospace;text-align:end}
+.photo-steps{margin:6px 0;padding-inline-start:22px;font-size:14px}
+.photo-steps li{margin:5px 0;line-height:1.6}
+.photo-problem{font-size:14px;border-inline-start:3px solid var(--accent);padding-inline-start:9px;margin:6px 0;white-space:pre-wrap;line-height:1.7}
+.photo-answer{font-size:21px;font-weight:700;color:var(--gold);margin:6px 0;font-family:"DejaVu Sans Mono",ui-monospace,monospace}
+
+.photo-progress{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12.5px;color:var(--muted)}
+.photo-track{flex:1;height:8px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.photo-bar{height:100%;width:0;background:var(--gold);transition:width .25s}
+.photo-details{margin:10px 0}
+.photo-details summary{cursor:pointer;font-size:13px;color:var(--muted);padding:4px 0}
+.photo-text{width:100%;margin-top:6px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);padding:8px;font-size:13px;line-height:1.6;font-family:inherit}
+.photo-form{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-items:center;margin:6px 0 10px}
+.photo-form label{font-size:13px;color:var(--muted)}
+.photo-form input,.photo-form select{width:100%;min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--txt);padding:4px 8px;font-size:14px}
 /* powered off: blank green LCD, like the real device */
 .lcd.off{background:#7f8a5e !important}
 .lcd.off .lcd-value,.lcd.off .lcd-label,.lcd.off .lcd-sub,.lcd.off .lcd-ind{opacity:0}
@@ -270,7 +299,7 @@ html[data-skin="pro"][data-theme="device"] .sig b{color:#2f2d2a}
       <div class="lcd-sub" id="sub"></div>
     </div>
   </div>
-  <div class="statusbar"><span id="opName">—</span><button id="explainBtn" type="button">؟</button></div>
+  <div class="statusbar"><span id="opName">—</span><button id="photoKey" type="button" aria-label="مفتاح الصور">📷</button><button id="explainBtn" type="button">؟</button></div>
   <div class="keypad" id="keypad" dir="ltr"></div>
   <div class="print-bottom">
     <span class="ti-mark">TI</span>
@@ -1920,6 +1949,24 @@ if ('serviceWorker' in navigator) {
       catOther: 'Other',
       done: 'solved',
       guided: 'Guided practice',
+      photo: 'From photo',
+      photoTitle: 'Solve from a photo',
+      photoHint: 'Photograph the problem in a book or on the calculator screen. The app reads the text on your own device, pulls out the values, solves it with its engine and shows the steps. Nothing is uploaded.',
+      photoTake: 'Take a photo',
+      photoPick: 'Choose an image',
+      photoRead: 'Read the problem',
+      photoBusy: 'Reading…',
+      photoText: 'Text as read (you can correct it)',
+      photoGiven: 'Values found',
+      photoSolveFor: 'Solve for',
+      photoSteps: 'Steps',
+      photoAnswer: 'Answer',
+      photoApply: 'Load the values into the calculator',
+      photoApplied: 'Values loaded. Press CPT on the variable you want.',
+      photoNeedValues: 'Fill in the missing values so the app can solve it.',
+      photoErrRead: 'I could not read clear text in this image. Move closer, keep the photo straight and well lit, then try again.',
+      photoNote: 'Reading happens on your device; the photo is never sent anywhere. Check the values before you rely on the answer.',
+      photoAgain: 'Another photo',
       guidedHint: 'Pick a task, then press the key outlined in red. The display follows along.',
       target: 'Target answer',
       start: 'Start',
@@ -2027,6 +2074,24 @@ if ('serviceWorker' in navigator) {
       catOther: 'أخرى',
       done: 'تم الحل',
       guided: 'تدريب موجّه',
+      photo: 'من الصورة',
+      photoTitle: 'الحل من صورة',
+      photoHint: 'صوّر المسألة من الكتاب أو من شاشة الآلة. التطبيق يقرأ النص على جهازك نفسه، ويستخرج القيم، ويحلها بمحرك الآلة، ويعرض الخطوات. لا تُرسل الصورة إلى أي مكان.',
+      photoTake: 'التقاط صورة بالكاميرا',
+      photoPick: 'اختيار صورة من الجهاز',
+      photoRead: 'اقرأ المسألة',
+      photoBusy: 'جارٍ القراءة…',
+      photoText: 'النص كما قرأته الآلة (يمكنك تصحيحه)',
+      photoGiven: 'القيم المستخرجة',
+      photoSolveFor: 'المطلوب حسابه',
+      photoSteps: 'خطوات الحل',
+      photoAnswer: 'الإجابة',
+      photoApply: 'ضع القيم في الآلة',
+      photoApplied: 'تم وضع القيم. اضغط CPT على المتغير المطلوب.',
+      photoNeedValues: 'أكمل القيم الناقصة ليحسب التطبيق المسألة.',
+      photoErrRead: 'لم أقرأ نصًا واضحًا في هذه الصورة. اقترب أكثر، واجعل الصورة مستقيمة ومضاءة جيدًا، ثم حاول مرة أخرى.',
+      photoNote: 'القراءة تحدث على جهازك، ولا تُرسل الصورة إلى أي جهة. راجع القيم قبل الاعتماد على الإجابة.',
+      photoAgain: 'صورة أخرى',
       guidedHint: 'اختر مسألة، ثم اضغط المفتاح المحاط بالأحمر. الشاشة تسير معك خطوة بخطوة.',
       target: 'الإجابة المستهدفة',
       start: 'ابدأ',
@@ -2134,6 +2199,24 @@ if ('serviceWorker' in navigator) {
       catOther: 'Autres',
       done: 'résolues',
       guided: 'Entraînement guidé',
+      photo: 'Depuis une photo',
+      photoTitle: 'Résoudre depuis une photo',
+      photoHint: 'Photographiez l’énoncé dans un livre ou sur l’écran de la calculatrice. L’application lit le texte sur votre appareil, extrait les valeurs, calcule avec son moteur et affiche les étapes. Rien n’est envoyé.',
+      photoTake: 'Prendre une photo',
+      photoPick: 'Choisir une image',
+      photoRead: 'Lire l’énoncé',
+      photoBusy: 'Lecture…',
+      photoText: 'Texte lu (modifiable)',
+      photoGiven: 'Valeurs trouvées',
+      photoSolveFor: 'À calculer',
+      photoSteps: 'Étapes',
+      photoAnswer: 'Réponse',
+      photoApply: 'Charger les valeurs dans la calculatrice',
+      photoApplied: 'Valeurs chargées. Appuyez sur CPT sur la variable voulue.',
+      photoNeedValues: 'Complétez les valeurs manquantes pour que l’application calcule.',
+      photoErrRead: 'Je n’ai pas lu de texte net sur cette image. Rapprochez-vous, gardez la photo droite et bien éclairée, puis réessayez.',
+      photoNote: 'La lecture se fait sur votre appareil ; la photo n’est envoyée nulle part. Vérifiez les valeurs avant de vous fier à la réponse.',
+      photoAgain: 'Une autre photo',
       guidedHint: 'Choisissez une tâche, puis appuyez sur la touche encadrée en rouge.',
       target: 'Résultat attendu',
       start: 'Commencer',
@@ -3085,7 +3168,7 @@ if ('serviceWorker' in navigator) {
     var tabs = document.getElementById('tabs');
     if (tabs) {
       tabs.innerHTML = '';
-      [['guided', t('guided')], ['guide', t('guide')], ['manual', t('manual')], ['practice', t('practice')], ['settings', t('settings')]].forEach(function (p) {
+      [['guided', t('guided')], ['photo', t('photo')], ['guide', t('guide')], ['manual', t('manual')], ['practice', t('practice')], ['settings', t('settings')]].forEach(function (p) {
         var b = document.createElement('button');
         b.type = 'button';
         b.className = 'chip' + (state.panel === p[0] ? ' on' : '');
@@ -3234,6 +3317,7 @@ if ('serviceWorker' in navigator) {
     else if (state.panel === 'guide') host.appendChild(buildGuide());
     else if (state.panel === 'practice') host.appendChild(buildPractice());
     else if (state.panel === 'settings') host.appendChild(buildSettings());
+    else if (state.panel === 'photo') host.appendChild(buildPhoto());
   }
 
   function el(tag, cls, html) {
@@ -3476,6 +3560,429 @@ if ('serviceWorker' in navigator) {
     return p;
   }
 
+  /* ---------- read a problem from a photo, on the device ---------- */
+  var OCR_DIR = 'ocr/';
+  var photo = { data: null, busy: false, prog: 0, text: '', vals: null, res: null, err: null, open: false };
+
+  function photoNum(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }
+
+  function photoPick(camera) {
+    var inp = document.getElementById(camera ? 'photoCam' : 'photoGal');
+    if (!inp) return;
+    inp.value = '';
+    inp.click();
+  }
+
+  function photoToast(msg) {
+    var tip = document.getElementById('tip');
+    if (!tip) return;
+    tip.textContent = msg;
+    tip.classList.add('show');
+    clearTimeout(photoToast.tm);
+    photoToast.tm = setTimeout(function () { tip.classList.remove('show'); }, 4600);
+  }
+
+  /* --- picture: shrink, then boost contrast for the reader --- */
+  function photoLoad(file) {
+    if (!file) return;
+    photo.text = ''; photo.vals = null; photo.res = null; photo.err = null; photo.prog = 0;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var src = reader.result;
+      var img = new Image();
+      img.onload = function () {
+        var max = 1800;
+        var w = img.width || max, h = img.height || max;
+        var sc = Math.min(1, max / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * sc));
+        c.height = Math.max(1, Math.round(h * sc));
+        var g = c.getContext('2d');
+        g.drawImage(img, 0, 0, c.width, c.height);
+        try { g.putImageData(photoEnhance(g.getImageData(0, 0, c.width, c.height)), 0, 0); } catch (e) {}
+        var url = null;
+        try { url = c.toDataURL('image/jpeg', 0.9); } catch (e) { url = null; }
+        photo.data = url || src;
+        renderPanels();
+      };
+      img.onerror = function () { photo.data = src; renderPanels(); };
+      img.src = src;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function photoEnhance(id) {
+    var d = id.data, i, v;
+    for (i = 0; i < d.length; i += 4) {
+      v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      v = (v - 128) * 1.35 + 128;
+      v = v < 0 ? 0 : v > 255 ? 255 : v;
+      d[i] = d[i + 1] = d[i + 2] = v;
+    }
+    return id;
+  }
+
+  /* --- the reader itself, loaded only when first used --- */
+  function photoLoadReader() {
+    return new Promise(function (resolve, reject) {
+      if (window.Tesseract) return resolve(window.Tesseract);
+      var s = document.createElement('script');
+      s.src = OCR_DIR + 'tesseract.min.js';
+      s.onload = function () { window.Tesseract ? resolve(window.Tesseract) : reject(new Error('reader')); };
+      s.onerror = function () { reject(new Error('reader')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function photoRead() {
+    if (!photo.data || photo.busy) return;
+    photo.busy = true; photo.prog = 0; photo.err = null; photo.res = null; photo.text = ''; photo.vals = null;
+    renderPanels();
+    photoLoadReader().then(function (T) {
+      return T.createWorker('eng', 1, {
+        workerPath: OCR_DIR + 'worker.min.js',
+        corePath: OCR_DIR + 'tesseract-core-simd-lstm.wasm.js',
+        langPath: OCR_DIR,
+        gzip: true,
+        cacheMethod: 'none',
+        logger: function (m) {
+          if (m && m.progress) { photo.prog = Math.round(m.progress * 100); photoRefreshProgress(); }
+        }
+      });
+    }).then(function (worker) {
+      return worker.recognize(photo.data).then(function (out) {
+        try { worker.terminate(); } catch (e) {}
+        return out;
+      });
+    }).then(function (out) {
+      var text = (out && out.data && out.data.text) ? out.data.text : '';
+      photo.busy = false; photo.prog = 100;
+      if (!text || text.replace(/\s+/g, '').length < 8) { photo.err = t('photoErrRead'); renderPanels(); return; }
+      photo.text = text;
+      photo.vals = photoParse(text);
+      renderPanels();
+    }).catch(function () {
+      photo.busy = false;
+      photo.err = t('photoErrRead');
+      renderPanels();
+    });
+  }
+
+  function photoRefreshProgress() {
+    var elp = document.getElementById('photoProg');
+    if (elp) elp.textContent = photo.prog + '%';
+    var bar = document.getElementById('photoBar');
+    if (bar) bar.style.width = photo.prog + '%';
+  }
+
+  /* --- text -> the five TVM registers --- */
+  function photoDigits(s) {
+    return s.replace(/[\u0660-\u0669]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x0660 + 48); })
+            .replace(/[\u06F0-\u06F9]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x06F0 + 48); });
+  }
+
+  function photoParse(raw) {
+    var txt = photoDigits(String(raw)).replace(/\u00a0/g, ' ');
+    var low = txt.toLowerCase();
+    var out = { N: null, IY: null, PV: null, PMT: null, FV: null, PY: 1, CY: 1, solveFor: 'PMT', notes: [] };
+    var has = function (re) { return re.test(low) || re.test(txt); };
+
+    var freq = [[/\b(monthly|per month|each month|a month)\b|شهري|شهريا|كل شهر/, 12],
+                [/\b(quarterly|per quarter)\b|ربع سنوي|كل ثلاثة أشهر/, 4],
+                [/\b(semi-?annual(ly)?|half[- ]?yearly|every six months)\b|نصف سنوي/, 2],
+                [/\b(weekly)\b|أسبوعي/, 52],
+                [/\b(daily)\b|يومي/, 365],
+                [/\b(annually|annual|yearly|per year|per annum|compounded annually)\b|سنوي|سنويا/, 1]];
+    for (var fi = 0; fi < freq.length; fi++) { if (has(freq[fi][0])) { out.PY = freq[fi][1]; break; } }
+    out.CY = out.PY;
+
+    var pcts = [], m = null;
+    var pctRe = /(\d[\d.,]*)\s*(?:%|percent|per cent|بالمئة|في المئة)/g;
+    while ((m = pctRe.exec(txt))) { var pv = parseFloat(m[1].replace(/,/g, '')); if (isFinite(pv) && pv > 0 && pv < 100) pcts.push(pv); }
+    if (pcts.length) out.IY = pcts[0];
+
+    var moneys = [], re2 = /(?:\$|usd|egp|ج\.م|جنيه)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(?:dollars?|جنيه|ج\.م|usd|egp)?/g;
+    var moneyCtx = /(\$|usd|egp|dollars?|جنيه|ج\.م)/i;
+    while ((m = re2.exec(txt))) {
+      var num = parseFloat(m[1].replace(/,/g, ''));
+      if (!isFinite(num) || num <= 0) continue;
+      if (/%/.test(m[0])) continue;
+      if (pcts.indexOf(num) >= 0 && !/\$/.test(m[0])) continue;
+      var strong = moneyCtx.test(m[0]) || m[1].indexOf(',') > 0 || num >= 1000;
+      if (strong) moneys.push(num);
+    }
+    var uniq = [];
+    moneys.forEach(function (v) { if (uniq.indexOf(v) < 0) uniq.push(v); });
+    moneys = uniq.sort(function (a, b) { return b - a; });
+
+    var years = txt.match(/(\d+(?:\.\d+)?)\s*(?:years?|yrs?|سنة|سنوات|سنه)/i);
+    var months = txt.match(/(\d+)\s*(?:months?|شهور|أشهر|شهر)/i);
+    var periods = txt.match(/(\d+)\s*(?:periods?|payments?|instal?ments?|دفعات|أقساط|اقساط)/i);
+    if (years) out.N = Math.round(parseFloat(years[1]) * out.PY);
+    else if (months && out.PY === 12) out.N = parseInt(months[1], 10);
+    else if (periods) out.N = parseInt(periods[1], 10);
+
+    var q = (txt.match(/[^.?!\n]*\?[^.?!\n]*/) || [''])[0] || txt;
+    var ql = q.toLowerCase();
+    if (/\b(payment|instal?ment|deposit|contribution)\b|الدفعة|القسط|الإيداع|المساهمة/.test(ql)) out.solveFor = 'PMT';
+    else if (/\b(interest rate|rate of return|yield|what rate)\b|سعر الفائدة|العائد|نسبة الفائدة/.test(ql)) out.solveFor = 'IY';
+    else if (/\b(how many|number of)\b.*\b(months?|years?|periods?|payments?)\b|عدد الدفعات|كم سنة|كم شهر/.test(ql)) out.solveFor = 'N';
+    else if (/\b(future value|accumulate|grow to|worth in)\b|القيمة المستقبلية/.test(ql)) out.solveFor = 'FV';
+    else if (/\b(present value|worth today|today.s value)\b|القيمة الحالية/.test(ql)) out.solveFor = 'PV';
+    else out.solveFor = 'PMT';
+
+    var wantsFV = /\b(future value|accumulate|grow to|retire|savings? goal)\b|القيمة المستقبلية|المستقبل/.test(low);
+    var pmtWord = /\b(payment of|payments of|instal?ments? of|deposit of)\b|دفعة قيمتها|قسط قيمته/.test(low);
+
+    if (out.solveFor === 'PV') {
+      out.FV = moneys.length ? moneys[0] : null;
+      out.PV = null;
+    } else if (out.solveFor === 'FV') {
+      out.PV = moneys.length ? moneys[0] : null;
+      out.FV = null;
+    } else if (out.solveFor === 'PMT') {
+      out.PV = moneys.length ? moneys[0] : null;
+      if (moneys.length > 1 && wantsFV) out.FV = -Math.abs(moneys[1]);
+      else out.FV = 0;
+    } else {
+      out.PV = moneys.length ? moneys[0] : null;
+      if (moneys.length > 1) out.PMT = -Math.abs(moneys[1]); else out.PMT = null;
+    }
+    if (out.solveFor === 'PMT' && out.PV !== null) out.PV = Math.abs(out.PV);
+    if (out.solveFor === 'PV' && out.FV !== null) out.FV = -Math.abs(out.FV);
+    if (out.solveFor === 'FV' && out.PV !== null) out.PV = Math.abs(out.PV);
+    if (pmtWord && moneys.length > 1 && out.solveFor !== 'PMT') { /* keep */ }
+    return out;
+  }
+
+  /* --- solve with the calculator's own engine --- */
+  function photoCompute() {
+    var v = photo.vals;
+    if (!v) return null;
+    var sf = v.solveFor;
+    var need = ['N', 'IY', 'PV', 'PMT', 'FV'].filter(function (k) { return k !== sf; });
+    for (var i = 0; i < need.length; i++) {
+      var val = v[need[i]];
+      if (val === null || val === undefined || (typeof val === 'string' && val === '')) return null;
+      if (!isFinite(Number(val))) return null;
+    }
+    var c;
+    try {
+      c = new window.BA2Calc.Calculator();
+      c.N = Number(v.N) || 0;
+      c.IY = Number(v.IY) || 0;
+      c.PV = Number(v.PV) || 0;
+      c.PMT = Number(v.PMT) || 0;
+      c.FV = Number(v.FV) || 0;
+      c.PY = Number(v.PY) || 1;
+      c.CY = Number(v.CY) || c.PY;
+      c.computeTVM(sf);
+    } catch (e) { return null; }
+    var ans = c[sf];
+    if (!isFinite(ans)) return null;
+    return { calc: c, answer: ans, solveFor: sf, steps: photoSteps(c, sf, ans) };
+  }
+
+  function photoSteps(c, sf, ans) {
+    var L = state.lang;
+    var f = function (x) {
+      if (typeof x !== 'number' || !isFinite(x)) return String(x);
+      var neg = x < 0, a = Math.abs(x);
+      var body = (Math.abs(a - Math.round(a)) < 1e-9) ? String(Math.round(a)) : a.toFixed(2);
+      var parts = body.split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return (neg ? '-' : '') + parts.join('.');
+    };
+    var f6 = function (x) { return (Math.abs(x) < 1e-12) ? '0' : Number(x).toFixed(6); };
+    var i = (function () {
+      try { return window.BA2.periodicRate(c.IY, c.PY, c.CY); } catch (e) { return c.IY / 100 / (c.PY || 1); }
+    })();
+    var fac = Math.pow(1 + i, c.N);
+    var S = [];
+    var lbl = { ar: { given: 'المعطيات', rate: 'سعر الفترة', fac: 'معامل الفائدة', res: 'الناتج', numeric: 'حُلّت بالتقريب العددي لأن معادلة السعر لا حل مغلق لها.' },
+                en: { given: 'Given', rate: 'Periodic rate', fac: 'Interest factor', res: 'Result', numeric: 'Solved numerically: the rate equation has no closed form.' },
+                fr: { given: 'Données', rate: 'Taux périodique', fac: 'Facteur', res: 'Résultat', numeric: 'Résolu numériquement : l’équation du taux n’a pas de forme fermée.' } }[L];
+    S.push(lbl.given + ': N = ' + f(c.N) + ', I/Y = ' + f(c.IY) + '%, PV = ' + f(c.PV) + ', PMT = ' + f(c.PMT) + ', FV = ' + f(c.FV) + ', P/Y = ' + f(c.PY));
+    S.push(lbl.rate + ': i = I/Y ÷ 100 ÷ P/Y = ' + f(c.IY) + ' ÷ 100 ÷ ' + f(c.PY) + ' = ' + f6(i) + '  (' + f6(i * 100) + '%)');
+    S.push(lbl.fac + ': (1 + i)^N = (1 + ' + f6(i) + ')^' + f(c.N) + ' = ' + f6(fac));
+    if (sf === 'PMT') {
+      S.push('PMT = −(PV × (1+i)^N + FV) × i ÷ ((1+i)^N − 1)');
+      S.push('PMT = −(' + f(c.PV) + ' × ' + f6(fac) + ' + ' + f(c.FV) + ') × ' + f6(i) + ' ÷ (' + f6(fac) + ' − 1) = ' + calc.fmt(ans));
+    } else if (sf === 'PV') {
+      S.push('PV = −(FV + PMT × ((1+i)^N − 1) ÷ i) ÷ (1+i)^N');
+      S.push('PV = −(' + f(c.FV) + ' + ' + f(c.PMT) + ' × (' + f6(fac) + ' − 1) ÷ ' + f6(i) + ') ÷ ' + f6(fac) + ' = ' + calc.fmt(ans));
+    } else if (sf === 'FV') {
+      S.push('FV = −(PV × (1+i)^N + PMT × ((1+i)^N − 1) ÷ i)');
+      S.push('FV = −(' + f(c.PV) + ' × ' + f6(fac) + ' + ' + f(c.PMT) + ' × (' + f6(fac) + ' − 1) ÷ ' + f6(i) + ') = ' + calc.fmt(ans));
+    } else if (sf === 'N') {
+      S.push('N = ln((PMT ÷ i − FV) ÷ (PV + PMT ÷ i)) ÷ ln(1 + i)');
+      S.push('N = ' + f(ans) + (c.PY > 1 ? '  (' + f(ans / c.PY) + ' ' + (L === 'ar' ? 'سنة' : L === 'fr' ? 'ans' : 'years') + ')' : ''));
+    } else if (sf === 'IY') {
+      S.push(lbl.numeric);
+      S.push('I/Y = ' + calc.fmt(ans) + '%');
+    }
+    S.push(lbl.res + ': ' + fieldName(sf) + ' = ' + calc.fmt(ans));
+    return S;
+  }
+
+  function photoApply() {
+    var r = photo.res;
+    if (!r || !r.calc) return;
+    ['N', 'IY', 'PV', 'PMT', 'FV', 'PY', 'CY'].forEach(function (k) {
+      if (typeof r.calc[k] === 'number') calc[k] = r.calc[k];
+    });
+    calc.bgn = false;
+    calc.ws = null;
+    calc.entryActive = false; calc.entry = '';
+    if (typeof r.answer === 'number' && isFinite(r.answer)) calc.displayValue = r.answer;
+    calc.justComputed = true; calc.justEntered = false;
+    renderDisplay();
+    renderPanels();
+    photoToast(t('photoApplied'));
+  }
+
+  function photoSet(key, value) {
+    if (!photo.vals) photo.vals = { N: null, IY: null, PV: null, PMT: null, FV: null, PY: 1, CY: 1, solveFor: 'PMT' };
+    if (key === 'solveFor') { photo.vals.solveFor = value; }
+    else {
+      var v = String(value).replace(/,/g, '').trim();
+      photo.vals[key] = (v === '' || !isFinite(Number(v))) ? null : Number(v);
+      if (key === 'PY') photo.vals.CY = photo.vals.PY;
+    }
+    photo.res = photoCompute();
+    renderPanels();
+  }
+
+  function buildPhoto() {
+    var p = el('section', 'panel open');
+    p.appendChild(el('h2', null, t('photoTitle')));
+    p.appendChild(el('div', 'footnote', t('photoHint')));
+
+    var actions = el('div', 'photo-actions');
+    var cam = el('button', 'btn', '📷 ' + t('photoTake'));
+    cam.type = 'button';
+    cam.addEventListener('click', function () { photoPick(true); });
+    var gal = el('button', 'btn ghost', t('photoPick'));
+    gal.type = 'button';
+    gal.addEventListener('click', function () { photoPick(false); });
+    actions.appendChild(cam); actions.appendChild(gal);
+    p.appendChild(actions);
+
+    var f1 = document.createElement('input');
+    f1.type = 'file'; f1.id = 'photoCam'; f1.className = 'photo-input';
+    f1.setAttribute('accept', 'image/*'); f1.setAttribute('capture', 'environment');
+    f1.addEventListener('change', function () { photoLoad(f1.files && f1.files[0]); });
+    var f2 = document.createElement('input');
+    f2.type = 'file'; f2.id = 'photoGal'; f2.className = 'photo-input';
+    f2.setAttribute('accept', 'image/*');
+    f2.addEventListener('change', function () { photoLoad(f2.files && f2.files[0]); });
+    p.appendChild(f1); p.appendChild(f2);
+
+    if (photo.data) {
+      var pv = el('div', 'photo-prev');
+      var im = document.createElement('img');
+      im.src = photo.data; im.alt = '';
+      pv.appendChild(im);
+      p.appendChild(pv);
+      if (!photo.text) {
+        var go = el('button', 'btn', photo.busy ? t('photoBusy') : t('photoRead'));
+        go.type = 'button';
+        go.disabled = !!photo.busy;
+        go.addEventListener('click', photoRead);
+        p.appendChild(go);
+        if (photo.busy) {
+          var box = el('div', 'photo-progress');
+          var track = el('div', 'photo-track');
+          var bar = el('div', 'photo-bar');
+          bar.id = 'photoBar';
+          track.appendChild(bar);
+          var pct = el('span', null, photo.prog + '%');
+          pct.id = 'photoProg';
+          box.appendChild(track); box.appendChild(pct);
+          p.appendChild(box);
+        }
+      }
+    }
+    if (photo.err) p.appendChild(el('div', 'photo-err', photo.err));
+
+    if (photo.text && photo.vals) {
+      var ta = document.createElement('textarea');
+      ta.className = 'photo-text';
+      ta.rows = 4;
+      ta.value = photo.text;
+      ta.addEventListener('change', function () {
+        photo.text = ta.value;
+        photo.vals = photoParse(ta.value);
+        photo.res = photoCompute();
+        renderPanels();
+      });
+      var det = document.createElement('details');
+      det.className = 'photo-details';
+      if (photo.open) det.open = true;
+      var sum = document.createElement('summary');
+      sum.textContent = t('photoText');
+      det.appendChild(sum); det.appendChild(ta);
+      p.appendChild(det);
+
+      p.appendChild(el('h3', null, t('photoGiven')));
+      var form = el('div', 'photo-form');
+      var rows = [['N', 'number'], ['IY', 'number'], ['PV', 'number'], ['PMT', 'number'], ['FV', 'number'], ['PY', 'number']];
+      rows.forEach(function (r) {
+        var lab = el('label', null, fieldName(r[0] === 'PY' ? 'P/Y' : (r[0] === 'IY' ? 'I/Y' : r[0])));
+        var inp = document.createElement('input');
+        inp.type = 'number';
+        inp.step = 'any';
+        inp.inputMode = 'decimal';
+        inp.setAttribute('dir', 'ltr');
+        inp.value = (photo.vals[r[0]] === null || photo.vals[r[0]] === undefined) ? '' : String(photo.vals[r[0]]);
+        inp.addEventListener('change', function () { photoSet(r[0], inp.value); });
+        form.appendChild(lab); form.appendChild(inp);
+      });
+      var labS = el('label', null, t('photoSolveFor'));
+      var sel = document.createElement('select');
+      [['PMT', fieldName('PMT')], ['PV', fieldName('PV')], ['FV', fieldName('FV')], ['N', fieldName('N')], ['IY', fieldName('I/Y')]].forEach(function (o) {
+        var op = document.createElement('option');
+        op.value = o[0]; op.textContent = o[1];
+        if (o[0] === photo.vals.solveFor) op.selected = true;
+        sel.appendChild(op);
+      });
+      sel.addEventListener('change', function () { photoSet('solveFor', sel.value); });
+      form.appendChild(labS); form.appendChild(sel);
+      p.appendChild(form);
+
+      photo.res = photoCompute();
+      var r2 = photo.res;
+      if (r2) {
+        p.appendChild(el('h3', null, t('photoSteps')));
+        var ol = document.createElement('ol');
+        ol.className = 'photo-steps';
+        r2.steps.forEach(function (s) { var li = document.createElement('li'); li.textContent = s; ol.appendChild(li); });
+        p.appendChild(ol);
+        p.appendChild(el('h3', null, t('photoAnswer')));
+        var ans = el('div', 'photo-answer');
+        ans.textContent = fieldName(r2.solveFor) + ' = ' + calc.fmt(r2.answer);
+        ans.setAttribute('dir', 'ltr');
+        p.appendChild(ans);
+        var ap = el('button', 'btn', t('photoApply'));
+        ap.type = 'button';
+        ap.addEventListener('click', photoApply);
+        p.appendChild(ap);
+      } else {
+        p.appendChild(el('div', 'photo-err', t('photoNeedValues')));
+      }
+      p.appendChild(el('div', 'footnote', t('photoNote')));
+      var again = el('button', 'btn ghost', t('photoAgain'));
+      again.type = 'button';
+      again.addEventListener('click', function () {
+        photo.text = ''; photo.vals = null; photo.res = null; photo.data = null; photo.err = null;
+        renderPanels();
+        photoPick(true);
+      });
+      p.appendChild(again);
+    }
+    return p;
+  }
+
   function buildSettings() {
     var p = el('section', 'panel open');
     p.appendChild(el('h2', null, t('settingsTitle')));
@@ -3612,6 +4119,14 @@ if ('serviceWorker' in navigator) {
     document.getElementById('menuBtn').addEventListener('click', function () {
       state.panel = state.panel ? null : 'guide';
       renderPanels();
+      if (state.panel) document.getElementById('panelHost').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    var photoKeyEl = document.getElementById('photoKey');
+    if (photoKeyEl) photoKeyEl.addEventListener('click', function () {
+      state.panel = state.panel === 'photo' ? null : 'photo';
+      renderPanels();
+      var chips = document.querySelectorAll('#tabs .chip');
+      for (var ci = 0; ci < chips.length; ci++) chips[ci].classList.toggle('on', chips[ci].dataset.panel === state.panel);
       if (state.panel) document.getElementById('panelHost').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     document.getElementById('tabs').addEventListener('click', function (e) {
